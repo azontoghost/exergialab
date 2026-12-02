@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exergialab"
+version = "1.0.0"
+description = "Dual-Era Energy Security, Exergy-Weighted MRIO & Bayesian Energy Balance Databank Client"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Samuel Asumadu Sarkodie", email = "asumadusarkodiesamuel@yahoo.com" }
+]
+dependencies = ["polars>=1.12.0", "pyarrow>=17.0.0", "numpy>=1.26.4", "scipy>=1.14.0"]
+
+[project.urls]
+ORCID = "https://orcid.org/0000-0001-5035-5983"
+
+[tool.setuptools]
+packages = ["exergialab"]

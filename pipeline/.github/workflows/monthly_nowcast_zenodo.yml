@@ -1,0 +1,42 @@
+# .github/workflows/monthly_nowcast_zenodo.yml
+name: Monthly ExergiaLab Nowcast & Zenodo DOI Release
+
+on:
+  schedule:
+    # Runs at 04:00 UTC on the 1st of every month after Ember & ENTSO-E monthly releases
+    - cron: "0 4 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-verify-publish:
+    runs-on: ubuntu-latest
+    container:
+      image: rocker/geospatial:4.4.1
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Python & R dependencies
+        run: make deps
+
+      - name: Rebuild Polyglot Databank & Replication Pack
+        run: make ingest era5 mrio indices bayesian network replication
+
+      - name: Run Conservation-Law & Reconciliation Tests
+        run: make test
+
+      - name: Mint Versioned DOI Snapshot on Zenodo
+        if: github.ref == 'refs/heads/main' && env.ZENODO_TOKEN != ''
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+        run: |
+          TAG="v$(date +'%Y.%m')"
+          zip -r "exergialab-databank-${TAG}.zip" data/processed output/tables config/params.yaml
+          DEPOSITION_ID=$(curl -s -X POST "https://zenodo.org/api/deposit/depositions?access_token=${ZENODO_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d '{"metadata":{"title":"ExergiaLab Global Energy Security & Exergy Databank ('${TAG}')","upload_type":"dataset","description":"Automated monthly harmonized release."}}' \
+            | python3 -c "import sys, json; print(json.load(sys.stdin)['id'])")
+          echo "Created Zenodo deposition ID: ${DEPOSITION_ID}"

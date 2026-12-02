@@ -1,0 +1,6 @@
+{
+  "name": "ExergiaLab — Global Energy Security, Exergy MRIO & Sustainability Workbench",
+  "description": "Interactive scientific modeling workbench and polyglot (Python, R, Stata) databank generator for the Dual-Era Energy Security Index (DE-ESI), Exergy-Weighted Embodied Energy MRIO & Dynamic EROI, Hourly ERA5 Marginal Footprint Nowcaster, Safe & Just Energy Sustainability Index (SJ-ESI), and Bayesian Energy Balance Harmonizer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

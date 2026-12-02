@@ -1,0 +1,22 @@
+# docker-compose.yml — Polyglot Batch Pipeline + Streamlit Parquet Dashboard
+services:
+  pipeline:
+    build: .
+    container_name: exergialab-pipeline
+    volumes:
+      - ./data:/workspace/data
+      - ./output:/workspace/output
+      - ./config:/workspace/config
+      # Optional: mount host Stata installation for automated Layer 3 .do execution
+      # - /usr/local/stata18:/usr/local/stata:ro
+    command: ["make", "all"]
+
+  streamlit:
+    build: .
+    container_name: exergialab-streamlit
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/workspace/data:ro
+      - ./config:/workspace/config:ro
+    command: ["make", "streamlit"]

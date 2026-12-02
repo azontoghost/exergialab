@@ -1,0 +1,15 @@
+# requirements.txt — Layer 1 (Python) & Visualization (Streamlit)
+polars>=1.12.0
+pyarrow>=17.0.0
+numpy>=1.26.4
+pandas>=2.2.2
+scipy>=1.14.0
+xarray>=2024.9.0
+netCDF4>=1.7.1
+geopandas>=1.0.1
+atlite>=0.2.14
+pymrio>=0.5.4
+pypsa>=0.30.0
+pyyaml>=6.0.2
+streamlit>=1.39.0
+plotly>=5.24.0

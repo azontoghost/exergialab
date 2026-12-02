@@ -1,0 +1,572 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ErrorBar,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import type { LiveEmpiricalBundle, LiveEconomyRow, RegionGroup } from '../types/energy';
+
+interface WarGameLabProps {
+  selectedIso: string;
+  onSelectIso: (iso: string) => void;
+  onOpenScorecard: () => void;
+}
+
+export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGameLabProps) {
+  const [bundle, setBundle] = useState<LiveEmpiricalBundle | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [sovereignOnly, setSovereignOnly] = useState(true);
+  const [regionFilter, setRegionFilter] = useState<RegionGroup>('All');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Compound Chokepoint & Mineral Recycling War-Game controls
+  const [hormuzClosurePct, setHormuzClosurePct] = useState(0); // 0..100%
+  const [mineralEmbargoPct, setMineralEmbargoPct] = useState(0); // 0..100%
+  const [dunkelflauteStressDays, setDunkelflauteStressDays] = useState(0); // 0..21 days
+  const [recyclingRatePct, setRecyclingRatePct] = useState(20); // 0..80%
+  const [copperOreGradePct, setCopperOreGradePct] = useState(0.65); // 0.4..1.0%
+
+  // Load-shock archetype explorer
+  const [loadArchetype, setLoadArchetype] = useState<
+    'AI_DataCenter_24x7' | 'EV_Evening_Peak' | 'Green_H2_Flexible'
+  >('AI_DataCenter_24x7');
+
+  useEffect(() => {
+    let active = true;
+    fetch('/data/exergialab_live.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<LiveEmpiricalBundle>;
+      })
+      .then((data) => {
+        if (active) {
+          setBundle(data);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Failed to load live databank');
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const simulatedEconomies = useMemo(() => {
+    if (!bundle) return [];
+    const hormuzShock = hormuzClosurePct / 100;
+    const minShock = mineralEmbargoPct / 100;
+    const dunkShock = dunkelflauteStressDays / 21;
+    const recDelta = (recyclingRatePct - 20) / 100;
+
+    return bundle.economies
+      .filter((e) => (!sovereignOnly || e.is_sovereign_tier === 1))
+      .filter((e) => regionFilter === 'All' || e.region_group === regionFilter)
+      .filter(
+        (e) =>
+          !searchTerm.trim() ||
+          e.iso3_code.toLowerCase().includes(searchTerm.trim().toLowerCase()) ||
+          e.country_name.toLowerCase().includes(searchTerm.trim().toLowerCase())
+      )
+      .map((e) => {
+        // War-game perturbation anchored to empirical exposure
+        const sFosSim = Math.max(
+          0.05,
+          e.s_fossil * Math.exp(-0.42 * hormuzShock * e.fossil_idr)
+        );
+        const sMinSim = Math.max(
+          0.05,
+          Math.min(
+            0.995,
+            e.s_mineral *
+              Math.exp(-0.55 * minShock * (0.4 + 0.6 * e.ren_share) + 0.35 * recDelta)
+          )
+        );
+        const sFlexSim = Math.max(
+          0.05,
+          e.s_flex * Math.exp(-0.38 * dunkShock * (0.35 + e.dunkelflaute_share))
+        );
+        const deSim = Math.pow(sFosSim * sMinSim * sFlexSim, 1 / 3);
+        return {
+          ...e,
+          sFosSim,
+          sMinSim,
+          sFlexSim,
+          deSim,
+          deltaDe: deSim - e.de_esi,
+        };
+      })
+      .sort((a, b) => b.deSim - a.deSim);
+  }, [
+    bundle,
+    sovereignOnly,
+    regionFilter,
+    searchTerm,
+    hormuzClosurePct,
+    mineralEmbargoPct,
+    dunkelflauteStressDays,
+    recyclingRatePct,
+  ]);
+
+  const mineralFeedbackSeries = useMemo(() => {
+    if (!bundle) return [];
+    const baseGrade = 1.0;
+    const rec = recyclingRatePct / 100;
+    const relief = 1 - 0.65 * rec;
+    const gradePenalty = 1 + 0.85 * 0.42 * (baseGrade / Math.max(copperOreGradePct, 0.25) - 1);
+    return [1.0, 0.8, 0.65, 0.5, 0.4].map((g) => {
+      const gp = 1 + 0.85 * 0.42 * (baseGrade / g - 1);
+      const pvEroi = 1 / (0.046 * gp * relief + 0.014);
+      const windEroi = 1 / (0.025 * (1 + 0.72 * 0.42 * (baseGrade / g - 1)) * (1 - 0.72 * 0.65 * rec) + 0.012);
+      return {
+        gradeLabel: `${g.toFixed(2)}%`,
+        pvEroi: Number(pvEroi.toFixed(2)),
+        windEroi: Number(windEroi.toFixed(2)),
+        currentMarker: Math.abs(g - copperOreGradePct) < 0.09 ? Number((1 / (0.046 * gradePenalty * relief + 0.014)).toFixed(2)) : null,
+      };
+    });
+  }, [bundle, recyclingRatePct, copperOreGradePct]);
+
+  const loadShockData = useMemo(() => {
+    if (!bundle) return [];
+    return bundle.load_shock_counterfactuals
+      .filter((r) => r.load_archetype === loadArchetype)
+      .sort((a, b) => Math.abs(b.distortion_pct) - Math.abs(a.distortion_pct))
+      .slice(0, 14);
+  }, [bundle, loadArchetype]);
+
+  const sdaChartData = useMemo(() => {
+    if (!bundle) return [];
+    return bundle.sda_decomposition
+      .filter((r) => r.region_iso3 !== 'ROW')
+      .sort((a, b) => Math.abs(b.delta_total_ej) - Math.abs(a.delta_total_ej))
+      .slice(0, 12);
+  }, [bundle]);
+
+  if (loading) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-6 py-12 text-sm text-slate-600">
+        Loading harmonized empirical databank (217 economies, 41 MRIO regions, 36 ERA5 zones)…
+      </div>
+    );
+  }
+
+  if (error || !bundle) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-6 py-12 text-sm text-red-700">
+        Could not load live empirical databank: {error}
+      </div>
+    );
+  }
+
+  const activeSelection: (LiveEconomyRow & { deSim: number; deltaDe: number }) | undefined =
+    simulatedEconomies.find((e) => e.iso3_code === selectedIso) ?? simulatedEconomies[0];
+
+  const sunabAtt = bundle.sunab_carbon_pricing[0]?.overall_att ?? 0;
+  const sunabSe = bundle.sunab_carbon_pricing[0]?.overall_att_se ?? 0;
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-6 py-6 space-y-6">
+      {/* Top Empirical Summary Ribbon */}
+      <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-700">
+            Live Empirical Databank · Polyglot Pipeline Output
+          </div>
+          <h1 className="text-xl font-bold text-slate-950 mt-0.5">
+            Chokepoint Disruption War-Game, Mineral–EROI Feedback &amp; Causal Evidence
+          </h1>
+          <p className="text-xs text-slate-600 mt-1">
+            Backed directly by {bundle.metadata.economies_total} ISO-3 economies (
+            {bundle.metadata.sovereign_tier_count} sovereign-tier ≥1M pop &amp; ≥80% observed),{' '}
+            {bundle.metadata.mrio_regions}-region Exergy MRIO + SDA, {bundle.metadata.era5_zones} Copernicus ERA5 hourly zones, and{' '}
+            {bundle.metadata.bayesian.n_channels}-channel Bayesian harmonization (max R̂ ={' '}
+            {bundle.metadata.bayesian.max_rhat}).
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setSovereignOnly((v) => !v)}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors cursor-pointer ${
+              sovereignOnly
+                ? 'bg-blue-700 text-white border-blue-700'
+                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            {sovereignOnly
+              ? `Sovereign Tier (${bundle.metadata.sovereign_tier_count})`
+              : `All Territories (${bundle.metadata.economies_total})`}
+          </button>
+          <button
+            type="button"
+            onClick={onOpenScorecard}
+            className="px-3 py-1.5 text-xs font-semibold rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 cursor-pointer"
+          >
+            Share Country Card ({selectedIso})
+          </button>
+        </div>
+      </div>
+
+      {/* War-Game Controls + Live Rank Shifts */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-4 bg-white border border-slate-200 rounded-lg p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-slate-900">Compound Shock &amp; Circularity Controls</h2>
+            <button
+              type="button"
+              onClick={() => {
+                setHormuzClosurePct(0);
+                setMineralEmbargoPct(0);
+                setDunkelflauteStressDays(0);
+                setRecyclingRatePct(20);
+                setCopperOreGradePct(0.65);
+              }}
+              className="text-xs text-blue-700 hover:underline cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="space-y-3 text-xs">
+            <label className="block">
+              <div className="flex justify-between font-medium text-slate-700 mb-1">
+                <span>Hormuz / Maritime Chokepoint Disruption</span>
+                <span className="font-mono text-slate-900">{hormuzClosurePct}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={hormuzClosurePct}
+                onChange={(e) => setHormuzClosurePct(Number(e.target.value))}
+                className="w-full accent-blue-700"
+              />
+            </label>
+
+            <label className="block">
+              <div className="flex justify-between font-medium text-slate-700 mb-1">
+                <span>Critical Mineral / Polysilicon Embargo</span>
+                <span className="font-mono text-slate-900">{mineralEmbargoPct}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={mineralEmbargoPct}
+                onChange={(e) => setMineralEmbargoPct(Number(e.target.value))}
+                className="w-full accent-amber-600"
+              />
+            </label>
+
+            <label className="block">
+              <div className="flex justify-between font-medium text-slate-700 mb-1">
+                <span>Extended Dunkelflaute Stress Window</span>
+                <span className="font-mono text-slate-900">{dunkelflauteStressDays} days</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={21}
+                step={1}
+                value={dunkelflauteStressDays}
+                onChange={(e) => setDunkelflauteStressDays(Number(e.target.value))}
+                className="w-full accent-rose-700"
+              />
+            </label>
+
+            <hr className="border-slate-200" />
+
+            <label className="block">
+              <div className="flex justify-between font-medium text-slate-700 mb-1">
+                <span>Closed-Loop Mineral Recycling Policy</span>
+                <span className="font-mono text-emerald-700">{recyclingRatePct}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={80}
+                step={5}
+                value={recyclingRatePct}
+                onChange={(e) => setRecyclingRatePct(Number(e.target.value))}
+                className="w-full accent-emerald-700"
+              />
+            </label>
+
+            <label className="block">
+              <div className="flex justify-between font-medium text-slate-700 mb-1">
+                <span>Global Copper Ore Head Grade</span>
+                <span className="font-mono text-slate-900">{copperOreGradePct.toFixed(2)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0.4}
+                max={1.0}
+                step={0.05}
+                value={copperOreGradePct}
+                onChange={(e) => setCopperOreGradePct(Number(e.target.value))}
+                className="w-full accent-slate-700"
+              />
+            </label>
+          </div>
+
+          {activeSelection && (
+            <div className="bg-slate-50 border border-slate-200 rounded-md p-3 space-y-1.5 text-xs">
+              <div className="font-semibold text-slate-900 flex items-center justify-between">
+                <span>
+                  {activeSelection.country_name} ({activeSelection.iso3_code})
+                </span>
+                <span
+                  className={`font-mono font-bold ${
+                    activeSelection.deltaDe >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                  }`}
+                >
+                  {activeSelection.deltaDe >= 0 ? '+' : ''}
+                  {(activeSelection.deltaDe * 100).toFixed(2)} pp
+                </span>
+              </div>
+              <div className="text-slate-600">
+                Simulated DE-ESI: <strong>{activeSelection.deSim.toFixed(3)}</strong> (baseline{' '}
+                {activeSelection.de_esi.toFixed(3)}) · SJ-ESI:{' '}
+                <strong>{activeSelection.sj_esi.toFixed(3)}</strong>
+              </div>
+              <div className="text-slate-600">
+                Bayesian TPES: <strong>{activeSelection.bayesian_post_ej.toFixed(2)} EJ</strong> [
+                {activeSelection.bayesian_ci95_low_ej.toFixed(2)},{' '}
+                {activeSelection.bayesian_ci95_high_ej.toFixed(2)}]
+              </div>
+              <div className="text-[11px] text-slate-500">
+                SAIDI provenance: <span className="font-mono">{activeSelection.saidi_source}</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Live Empirical League Table */}
+        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-lg p-5 flex flex-col">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <h2 className="text-sm font-bold text-slate-900">
+              Empirical League Table ({simulatedEconomies.length} economies shown)
+            </h2>
+            <div className="flex items-center gap-2">
+              <select
+                value={regionFilter}
+                onChange={(e) => setRegionFilter(e.target.value as RegionGroup)}
+                className="text-xs border border-slate-300 rounded px-2 py-1 bg-white"
+              >
+                <option value="All">All Regions</option>
+                <option value="Europe">Europe</option>
+                <option value="Americas">Americas</option>
+                <option value="Asia-Pacific">Asia-Pacific</option>
+                <option value="Africa & MENA">Africa &amp; MENA</option>
+              </select>
+              <input
+                type="search"
+                placeholder="Filter ISO3 or country…"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="text-xs border border-slate-300 rounded px-2.5 py-1 w-44"
+              />
+            </div>
+          </div>
+
+          <div className="overflow-x-auto max-h-[370px] border border-slate-200 rounded">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-slate-50 text-slate-600 sticky top-0 border-b border-slate-200">
+                <tr>
+                  <th className="py-2 px-3">#</th>
+                  <th className="py-2 px-3">Economy</th>
+                  <th className="py-2 px-3 text-right">Sim DE-ESI</th>
+                  <th className="py-2 px-3 text-right">Δ Shock</th>
+                  <th className="py-2 px-3 text-right">SJ-ESI</th>
+                  <th className="py-2 px-3 text-right">TPES (95% CI, EJ)</th>
+                  <th className="py-2 px-3">SAIDI Source</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {simulatedEconomies.slice(0, 60).map((row, idx) => (
+                  <tr
+                    key={row.iso3_code}
+                    onClick={() => onSelectIso(row.iso3_code)}
+                    className={`cursor-pointer transition-colors ${
+                      row.iso3_code === selectedIso ? 'bg-blue-50' : 'hover:bg-slate-50'
+                    }`}
+                  >
+                    <td className="py-1.5 px-3 font-mono text-slate-500">{idx + 1}</td>
+                    <td className="py-1.5 px-3 font-medium text-slate-900">
+                      {row.country_name}{' '}
+                      <span className="text-slate-400 font-mono">({row.iso3_code})</span>
+                    </td>
+                    <td className="py-1.5 px-3 text-right font-mono font-semibold text-slate-900">
+                      {row.deSim.toFixed(3)}
+                    </td>
+                    <td
+                      className={`py-1.5 px-3 text-right font-mono ${
+                        row.deltaDe >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                      }`}
+                    >
+                      {row.deltaDe >= 0 ? '+' : ''}
+                      {(row.deltaDe * 100).toFixed(1)}pp
+                    </td>
+                    <td className="py-1.5 px-3 text-right font-mono text-slate-700">
+                      {row.sj_esi.toFixed(3)}
+                    </td>
+                    <td className="py-1.5 px-3 text-right font-mono text-slate-600">
+                      {row.bayesian_post_ej.toFixed(2)} [{row.bayesian_ci95_low_ej.toFixed(2)},{' '}
+                      {row.bayesian_ci95_high_ej.toFixed(2)}]
+                    </td>
+                    <td className="py-1.5 px-3">
+                      <span
+                        className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                          row.saidi_source === 'income_governance_proxy'
+                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                            : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                        }`}
+                      >
+                        {row.saidi_source === 'income_governance_proxy' ? 'proxy' : 'direct'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 2: Mineral-EROI Feedback + Hourly AI Data Center Load-Shock Counterfactual */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white border border-slate-200 rounded-lg p-5">
+          <h3 className="text-sm font-bold text-slate-900">
+            Mineral–EROI Dynamic Feedback (Ore Grade Degradation vs. Recycling)
+          </h3>
+          <p className="text-xs text-slate-600 mt-0.5 mb-3">
+            Grid-buffered Solar PV (+4h storage) and Onshore Wind EROI across declining copper head grades at {recyclingRatePct}% closed-loop recycling.
+          </p>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={mineralFeedbackSeries}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="gradeLabel" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} domain={[0, 'auto']} />
+                <Tooltip />
+                <Line type="monotone" dataKey="windEroi" name="Onshore Wind EROI" stroke="#1d4e89" strokeWidth={2.5} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="pvEroi" name="Solar PV (4h Storage) EROI" stroke="#b07d2b" strokeWidth={2.5} dot={{ r: 4 }} />
+                <ReferenceLine y={10} stroke="#94a3b8" strokeDasharray="4 4" label={{ value: 'EROI = 10', fontSize: 10 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-lg p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">
+                Hourly Marginal vs. Annual-Average Carbon Distortion (36 ERA5 Zones)
+              </h3>
+              <p className="text-xs text-slate-600">
+                Percent error when using annual-average grid factors instead of merit-order hourly MEF.
+              </p>
+            </div>
+            <select
+              value={loadArchetype}
+              onChange={(e) => setLoadArchetype(e.target.value as typeof loadArchetype)}
+              className="text-xs border border-slate-300 rounded px-2 py-1 bg-white"
+            >
+              <option value="AI_DataCenter_24x7">24/7 AI Data Center</option>
+              <option value="EV_Evening_Peak">EV Evening Peak</option>
+              <option value="Green_H2_Flexible">Flexible Green H2</option>
+            </select>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={loadShockData} layout="vertical" margin={{ left: 10, right: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis type="number" tick={{ fontSize: 11 }} unit="%" />
+                <YAxis type="category" dataKey="iso3_code" width={42} tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <ReferenceLine x={0} stroke="#0f172a" />
+                <Bar dataKey="distortion_pct" name="Hourly vs Annual Distortion (%)">
+                  {loadShockData.map((entry) => (
+                    <Cell
+                      key={entry.iso3_code}
+                      fill={entry.distortion_pct >= 0 ? '#9f1d35' : '#0f766e'}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 3: Quasi-Experimental Causal Evidence + 41-Region SDA Decomposition */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white border border-slate-200 rounded-lg p-5">
+          <h3 className="text-sm font-bold text-slate-900">
+            Quasi-Experimental Causal Identification (Event Study &amp; Staggered DiD)
+          </h3>
+          <p className="text-xs text-slate-600 mt-0.5 mb-3">
+            2022 Energy-Shock event study (high vs. low pre-2022 fossil IDR, ref = 2021) alongside Sun &amp; Abraham (2021) Carbon-Pricing ATT ={' '}
+            <strong className="text-emerald-700">+{sunabAtt.toFixed(4)}</strong> (SE = {sunabSe.toFixed(4)}).
+          </p>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={bundle.event_study_2022}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="year" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} domain={[-0.01, 0.006]} />
+                <Tooltip />
+                <ReferenceLine y={0} stroke="#0f172a" />
+                <ReferenceLine x={2021} stroke="#b08d57" strokeDasharray="4 4" />
+                <Line type="monotone" dataKey="estimate" name="DE-ESI Event Study Coef" stroke="#1d4e89" strokeWidth={2.5} dot={{ r: 4 }}>
+                  <ErrorBar dataKey="std_error" stroke="#1d4e89" width={4} />
+                </Line>
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-lg p-5">
+          <h3 className="text-sm font-bold text-slate-900">
+            Structural Decomposition Analysis (SDA, 2005–2024 Embodied Exergy Change)
+          </h3>
+          <p className="text-xs text-slate-600 mt-0.5 mb-3">
+            Exact Dietzenbacher–Los polar decomposition of consumption exergy change (EJ) into intensity, trade-structure, and final-demand effects.
+          </p>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={sdaChartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="region_iso3" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <ReferenceLine y={0} stroke="#0f172a" />
+                <Bar dataKey="delta_intensity_ej" stackId="a" name="Intensity Effect (EJ)" fill="#0f766e" />
+                <Bar dataKey="delta_structure_ej" stackId="a" name="Trade Structure Effect (EJ)" fill="#b07d2b" />
+                <Bar dataKey="delta_demand_ej" stackId="a" name="Final Demand Effect (EJ)" fill="#1d4e89" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,12 @@
+Package: exergialab
+Title: Dual-Era Energy Security, Exergy MRIO & Bayesian Energy Balance Databank
+Version: 1.0.0
+Authors@R: person("Samuel Asumadu", "Sarkodie", role = c("aut", "cre"), email = "asumadusarkodiesamuel@yahoo.com", comment = c(ORCID = "0000-0001-5035-5983"))
+Description: Loads and validates the harmonized ExergiaLab global energy security
+    (DE-ESI), Safe & Just Sustainability (SJ-ESI), and Bayesian harmonized
+    energy balance databanks from Apache Parquet releases.
+License: MIT
+Encoding: UTF-8
+Imports: arrow (>= 16.0.0), dplyr (>= 1.1.0), tibble
+Suggests: testthat (>= 3.0.0), fixest
+RoxygenNote: 7.3.2

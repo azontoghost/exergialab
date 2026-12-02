@@ -1,0 +1,78 @@
+# config/params.yaml — ExergiaLab Central Model & Pipeline Parameters
+project:
+  name: exergialab-global-databank
+  author: "Samuel Asumadu Sarkodie"
+  orcid: "https://orcid.org/0000-0001-5035-5983"
+  base_period: [2000, 2024]
+  nowcast_year: 2024
+  monetary_unit: "constant_2021_USD_PPP"
+  energy_unit: "EJ"
+  compression: "zstd"
+
+sovereign_tier:
+  min_population: 1000000
+  min_observed_share: 0.80
+
+de_esi:
+  weights:
+    w1_fossil: 1.0
+    w2_mineral: 1.0
+    w3_flexibility: 1.0
+  flexibility:
+    lambda_flex: 0.60
+    kappa_saidi: 0.045
+
+sj_esi:
+  weights:
+    v1_safe: 1.0
+    v2_just: 1.0
+    v3_tca: 1.0
+  alpha_overshoot: 1.35
+  mu_access: 0.55
+  planetary_boundaries:
+    co2_pc_safe_t: 2.3
+    pm25_safe_ugm3: 10.0
+    water_stress_safe_pct: 40.0
+  shadow_prices:
+    scc_usd_per_tco2: 185.0
+    pm25_shadow_usd_per_kg: 145.0
+    water_shadow_usd_per_m3: 0.42
+
+exergy_mrio:
+  phi:
+    electricity: 1.00
+    oil: 1.06
+    gas: 1.04
+    coal: 1.03
+    high_temp_heat: 0.65
+    low_temp_heat: 0.28
+    biomass: 1.05
+    nuclear_heat: 0.95
+  storage_hours_solar: 4.0
+  grid_reinforcement_capex_factor: 1.0
+
+mineral_feedback:
+  copper_ore_grade_pct: 0.65
+  baseline_ore_grade_pct: 1.00
+  recycling_rate: 0.20
+  recycling_max_credit: 0.65
+  storage_hours_scenarios: [0, 4, 12]
+
+era5:
+  year: 2024
+  v_cut_in: 3.0
+  v_rated: 12.0
+  v_cut_out: 25.0
+  g_stc: 1000.0
+  t_stc: 25.0
+  gamma_t: -0.004
+  noct: 45.0
+  performance_ratio: 0.85
+  drought_threshold: 0.05
+
+bayesian_harmonizer:
+  chains: 4
+  iter: 1200
+  warmup: 400
+  seed: 20261202
+  rhat_threshold: 1.05

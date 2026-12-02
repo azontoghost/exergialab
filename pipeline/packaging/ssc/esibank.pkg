@@ -1,0 +1,11 @@
+d 'ESIBANK': module to compute Dual-Era Energy Security (DE-ESI) and Safe & Just Sustainability (SJ-ESI) indices
+d
+d esibank computes the non-compensatory weighted geometric mean indices
+d DE-ESI and SJ-ESI bounded in [0, 1] for the ExergiaLab global databank.
+d
+d Distribution-Date: 20261202
+d Author: Samuel Asumadu Sarkodie (Independent Researcher)
+d Support-Email: asumadusarkodiesamuel@yahoo.com
+d ORCID: https://orcid.org/0000-0001-5035-5983
+f ../../src/stata/esibank.ado
+f esibank.sthlp
