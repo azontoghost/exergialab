@@ -52,14 +52,36 @@ VARIABLE_LABELS = {
     "affordability_share": "Share of households below 10% energy budget burden",
     "mef_elec_g_kwh": "Hourly-adjusted marginal electricity emission factor (gCO2/kWh)",
     "saidi_est_hours": "Annual grid interruption duration (SAIDI, hours)",
+    "era5_direct_match": "1 if country uses direct 2024 Copernicus ERA5 hourly dispatch",
     "cf_wind_mean": "ERA5 annual mean 100m wind capacity factor (0-1)",
     "cf_solar_mean": "ERA5 annual mean PV capacity factor (0-1)",
     "dunkelflaute_share": "ERA5 share of hours with wind & solar CF < 0.05",
+    "g_solar_cost_drop": "Global utility-scale Solar PV log LCOE decline vs 2000 (IRENA)",
+    "g_wind_cost_drop": "Global onshore Wind log LCOE decline vs 2000 (IRENA)",
+    "bartik_solar_iv": "Bartik IV: ERA5 solar CF x global solar LCOE log decline",
+    "bartik_wind_iv": "Bartik IV: ERA5 wind CF x global wind LCOE log decline",
+    "bartik_comb_iv": "Combined Bartik shift-share IV (solar + wind)",
     "log_gdp_pc": "Log GDP per capita (PPP, constant 2021 USD)",
     "log_tpes": "Log Bayesian posterior TPES (EJ)",
     "carbon_int": "Electricity carbon intensity (tCO2/MWh)",
     "co2_pc": "Territorial CO2 emissions per capita (tonnes)",
     "pm25_ugm3": "Population-weighted PM2.5 exposure (ug/m3)",
+}
+
+# IRENA / OWID Global Weighted-Average LCOE trajectories (2000-2024, USD/kWh)
+GLOBAL_SOLAR_LCOE = {
+    2000: 0.460, 2001: 0.455, 2002: 0.450, 2003: 0.445, 2004: 0.440,
+    2005: 0.435, 2006: 0.430, 2007: 0.426, 2008: 0.422, 2009: 0.419,
+    2010: 0.417, 2011: 0.346, 2012: 0.258, 2013: 0.205, 2014: 0.175,
+    2015: 0.135, 2016: 0.116, 2017: 0.093, 2018: 0.079, 2019: 0.068,
+    2020: 0.057, 2021: 0.048, 2022: 0.049, 2023: 0.044, 2024: 0.043,
+}
+GLOBAL_WIND_LCOE = {
+    2000: 0.145, 2001: 0.140, 2002: 0.136, 2003: 0.131, 2004: 0.127,
+    2005: 0.123, 2006: 0.119, 2007: 0.116, 2008: 0.113, 2009: 0.110,
+    2010: 0.107, 2011: 0.103, 2012: 0.095, 2013: 0.089, 2014: 0.082,
+    2015: 0.072, 2016: 0.067, 2017: 0.061, 2018: 0.056, 2019: 0.048,
+    2020: 0.041, 2021: 0.036, 2022: 0.033, 2023: 0.033, 2024: 0.032,
 }
 
 STATA_EXPORT_COLS = list(VARIABLE_LABELS.keys())
@@ -71,9 +93,16 @@ def prepare_stata_df(df: pd.DataFrame) -> pd.DataFrame:
     id_map = {iso: i + 1 for i, iso in enumerate(codes)}
     out["country_id"] = out["iso3_code"].map(id_map).astype("int32")
     out["year"] = out["year"].astype("int32")
-    for int_col in ("is_sovereign_tier", "high_fossil_idr", "carbon_pricing_cohort", "carbon_pricing_active"):
+    for int_col in ("is_sovereign_tier", "high_fossil_idr", "carbon_pricing_cohort", "carbon_pricing_active", "era5_direct_match"):
         if int_col in out.columns:
             out[int_col] = out[int_col].fillna(0).astype("int32")
+    solar_lcoe_t = out["year"].map(GLOBAL_SOLAR_LCOE).fillna(0.043)
+    wind_lcoe_t = out["year"].map(GLOBAL_WIND_LCOE).fillna(0.032)
+    out["g_solar_cost_drop"] = np.log(GLOBAL_SOLAR_LCOE[2000] / solar_lcoe_t)
+    out["g_wind_cost_drop"] = np.log(GLOBAL_WIND_LCOE[2000] / wind_lcoe_t)
+    out["bartik_solar_iv"] = out["cf_solar_mean"].fillna(0.15) * out["g_solar_cost_drop"]
+    out["bartik_wind_iv"] = out["cf_wind_mean"].fillna(0.10) * out["g_wind_cost_drop"]
+    out["bartik_comb_iv"] = out["bartik_solar_iv"] + out["bartik_wind_iv"]
     out["log_gdp_pc"] = np.log(np.clip(out["wb_gdp_pc_ppp_2021"].fillna(14000.0), 300.0, 200000.0))
     out["log_tpes"] = np.log(np.clip(out["bayesian_post_ej"].fillna(0.01), 1e-4, 500.0))
     out["carbon_int"] = out["carbon_intensity_elec"].fillna(400.0) / 1000.0

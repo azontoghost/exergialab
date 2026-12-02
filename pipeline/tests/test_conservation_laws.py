@@ -118,5 +118,26 @@ def test_si_sensitivity_tables() -> None:
         "si_table_s4_entsoe.tex",
         "si_table_s5_sovereign30.tex",
         "si_table_s6_sda41.tex",
+        "si_table_s7_advanced_econ.tex",
+        "si_table_s8_exiobase394.tex",
     ]:
         assert (BASE_DIR / "output" / "tables" / name).exists()
+
+
+def test_advanced_econometrics_and_native_exiobase() -> None:
+    adv_path = BASE_DIR / "output" / "tables" / "advanced_econometrics_summary.json"
+    assert adv_path.exists()
+    adv = json.loads(adv_path.read_text(encoding="utf-8"))
+    assert abs(float(adv["pesaran_cd"]["de_esi_full"]["cd_stat"])) >= 0.0
+    assert float(adv["driscoll_kraay"]["m1_vre_se_dk"]) > 0.0
+    assert float(adv["bartik_iv"]["vre_full_dk"]["first_stage_f"]) > 10.0
+    assert float(adv["bartik_iv"]["vre_sov_dk"]["first_stage_f"]) > 10.0
+
+    exio_path = BASE_DIR / "output" / "tables" / "exiobase_394_validation.json"
+    assert exio_path.exists()
+    ex = json.loads(exio_path.read_text(encoding="utf-8"))
+    assert int(ex["n_nodes"]) == 9800
+    assert int(ex["n_regions"]) == 49
+    assert float(ex["rho_A"]) < 1.0
+    assert float(ex["conservation_residual_ej"]) < 1e-8
+    assert float(ex["cross_validation_vs_mrio41"]["pearson_r_consumption_exergy"]) > 0.80

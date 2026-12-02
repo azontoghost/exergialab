@@ -71,6 +71,10 @@ def main() -> None:
     sunab_cp = pd.read_csv(OUT_TABLES / "sunab_carbon_pricing.csv")
     fixest_res = pd.read_csv(OUT_TABLES / "fixest_panel_results.csv")
     diag = json.loads((PROCESSED_DIR / "bayesian_diagnostics.json").read_text(encoding="utf-8"))
+    adv_econ_path = OUT_TABLES / "advanced_econometrics_summary.json"
+    adv_econ = json.loads(adv_econ_path.read_text(encoding="utf-8")) if adv_econ_path.exists() else {}
+    exio_val_path = OUT_TABLES / "exiobase_394_validation.json"
+    exio_val = json.loads(exio_val_path.read_text(encoding="utf-8")) if exio_val_path.exists() else {}
 
     bundle = {
         "metadata": {
@@ -79,6 +83,7 @@ def main() -> None:
             "mrio_regions": int(len(mrio)),
             "era5_zones": int(len(hourly_mef)),
             "bayesian": diag,
+            "exiobase_394": exio_val,
         },
         "economies": clean_records(cs[cs_keep]),
         "mrio_regional": clean_records(mrio),
@@ -91,6 +96,7 @@ def main() -> None:
         "event_study_2022": clean_records(es_2022),
         "sunab_carbon_pricing": clean_records(sunab_cp),
         "fixest_results": clean_records(fixest_res),
+        "advanced_econometrics": adv_econ,
     }
 
     OUT_JSON.write_text(json.dumps(bundle, separators=(",", ":")), encoding="utf-8")

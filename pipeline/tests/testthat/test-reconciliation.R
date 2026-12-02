@@ -42,4 +42,11 @@ test_that("Trade chokepoint network and quasi-experimental causal tables are val
   expect_equal(nrow(es), 7L)
   expect_gt(sun$overall_att[1], 0.0)
   expect_lt(sun$overall_att_p[1], 0.01)
+
+  adv_path <- file.path(base_dir, "output/tables/advanced_econometrics_summary.json")
+  expect_true(file.exists(adv_path))
+  adv <- fromJSON(adv_path)
+  expect_gt(adv$bartik_iv$vre_full_dk$first_stage_f, 10.0)
+  expect_lt(adv$bartik_iv$vre_full_dk$estimate, 0.0)
+  expect_lt(adv$bartik_iv$vre_full_dk$p_dk, 1e-4)
 })

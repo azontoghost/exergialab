@@ -13,6 +13,7 @@ suppressPackageStartupMessages({
   library(tidyr)
   library(igraph)
   library(fixest)
+  library(jsonlite)
 })
 
 base_dir <- if (file.exists("data/processed/exergialab_master_panel.parquet")) "." else "C:/Users/asuma/.gemini/antigravity/scratch/exergialab/pipeline"
@@ -72,13 +73,36 @@ net_full <- full_join(fos_net, min_net, by = "iso3_code") |>
 
 write_parquet(net_full, file.path(processed_dir, "trade_chokepoint_network.parquet"), compression = "zstd")
 
+solar_lcoe_map <- c(
+  "2000" = 0.460, "2001" = 0.455, "2002" = 0.450, "2003" = 0.445, "2004" = 0.440,
+  "2005" = 0.435, "2006" = 0.430, "2007" = 0.426, "2008" = 0.422, "2009" = 0.419,
+  "2010" = 0.417, "2011" = 0.346, "2012" = 0.258, "2013" = 0.205, "2014" = 0.175,
+  "2015" = 0.135, "2016" = 0.116, "2017" = 0.093, "2018" = 0.079, "2019" = 0.068,
+  "2020" = 0.057, "2021" = 0.048, "2022" = 0.049, "2023" = 0.044, "2024" = 0.043
+)
+wind_lcoe_map <- c(
+  "2000" = 0.145, "2001" = 0.140, "2002" = 0.136, "2003" = 0.131, "2004" = 0.127,
+  "2005" = 0.123, "2006" = 0.119, "2007" = 0.116, "2008" = 0.113, "2009" = 0.110,
+  "2010" = 0.107, "2011" = 0.103, "2012" = 0.095, "2013" = 0.089, "2014" = 0.082,
+  "2015" = 0.072, "2016" = 0.067, "2017" = 0.061, "2018" = 0.056, "2019" = 0.048,
+  "2020" = 0.041, "2021" = 0.036, "2022" = 0.033, "2023" = 0.033, "2024" = 0.032
+)
+
 reg_df <- panel |>
   mutate(
     log_gdp_pc = log(pmax(wb_gdp_pc_ppp_2021, 500)),
     log_tpes = log(pmax(bayesian_post_ej, 1e-4)),
     carbon_int_scaled = coalesce(carbon_intensity_elec, 400) / 1000.0,
-    cohort_sunab = ifelse(carbon_pricing_cohort == 0L, 10000L, as.integer(carbon_pricing_cohort))
+    cohort_sunab = ifelse(carbon_pricing_cohort == 0L, 10000L, as.integer(carbon_pricing_cohort)),
+    post2022 = as.integer(year >= 2022L),
+    shock_x_idr = post2022 * fossil_idr,
+    g_solar_cost_drop = log(0.460 / unname(solar_lcoe_map[as.character(year)])),
+    g_wind_cost_drop = log(0.145 / unname(wind_lcoe_map[as.character(year)])),
+    bartik_solar_iv = coalesce(cf_solar_mean, 0.15) * g_solar_cost_drop,
+    bartik_wind_iv = coalesce(cf_wind_mean, 0.10) * g_wind_cost_drop,
+    bartik_comb_iv = bartik_solar_iv + bartik_wind_iv
   ) |>
+  arrange(iso3_code, year) |>
   filter(!is.na(de_esi), !is.na(sj_esi), !is.na(ren_share), !is.na(fossil_idr), !is.na(log_gdp_pc))
 
 # 1. Full-sample TWFE
@@ -161,5 +185,163 @@ sun_tbl$overall_att_se <- as.numeric(att_ct["ATT", "Std. Error"])
 sun_tbl$overall_att_p <- as.numeric(att_ct["ATT", "Pr(>|t|)"])
 write.csv(sun_tbl, file.path(tables_dir, "sunab_carbon_pricing.csv"), row.names = FALSE)
 
+# 5. Pesaran (2004) Cross-Sectional Dependence (CD) Test & Driscoll-Kraay SEs
+pesaran_cd_test <- function(mod, df_src) {
+  r_vec <- residuals(mod)
+  idx <- obs(mod)
+  sub <- df_src[idx, c("iso3_code", "year"), drop = FALSE]
+  sub$resid <- as.numeric(r_vec)
+  wide <- tidyr::pivot_wider(sub, names_from = iso3_code, values_from = resid) |>
+    arrange(year) |>
+    select(-year)
+  mat <- as.matrix(wide)
+  keep_cols <- apply(mat, 2, function(col) sum(!is.na(col)) >= 5 && sd(col, na.rm = TRUE) > 1e-12)
+  mat <- mat[, keep_cols, drop = FALSE]
+  cmat <- suppressWarnings(cor(mat, use = "pairwise.complete.obs"))
+  n_pairs <- 0L
+  sum_rho <- 0.0
+  sum_abs <- 0.0
+  cd_num <- 0.0
+  nc <- ncol(cmat)
+  for (i in seq_len(nc - 1L)) {
+    for (j in (i + 1L):nc) {
+      rij <- cmat[i, j]
+      if (!is.na(rij)) {
+        tij <- sum(!is.na(mat[, i]) & !is.na(mat[, j]))
+        if (tij >= 5L) {
+          n_pairs <- n_pairs + 1L
+          sum_rho <- sum_rho + rij
+          sum_abs <- sum_abs + abs(rij)
+          cd_num <- cd_num + sqrt(tij) * rij
+        }
+      }
+    }
+  }
+  cd_stat <- sqrt(2.0 / max(n_pairs, 1L)) * cd_num
+  p_val <- 2.0 * pnorm(-abs(cd_stat))
+  list(
+    cd_stat = as.numeric(cd_stat),
+    p_value = as.numeric(p_val),
+    mean_rho = as.numeric(sum_rho / max(n_pairs, 1L)),
+    mean_abs_rho = as.numeric(sum_abs / max(n_pairs, 1L)),
+    n_units = nc,
+    n_pairs = n_pairs
+  )
+}
+
+cd_de <- pesaran_cd_test(m1_de, reg_df)
+cd_sj <- pesaran_cd_test(m2_sj, reg_df)
+cd_de_sov <- pesaran_cd_test(m3_de_sov, sov_df)
+
+# Driscoll-Kraay (1998) SEs for Full, Dynamic, and Sovereign-Tier Models
+m1_de_dk <- feols(de_esi ~ ren_share + fossil_idr + vre_share + log_gdp_pc | iso3_code + year,
+                  data = reg_df, panel.id = ~iso3_code + year, vcov = "DK")
+m2_sj_dk <- feols(sj_esi ~ de_esi + ren_share + clean_access_score + carbon_int_scaled + log_gdp_pc | iso3_code + year,
+                  data = reg_df, panel.id = ~iso3_code + year, vcov = "DK")
+m3_dyn_dk <- feols(de_esi ~ l(de_esi, 1) + d(ren_share, 1) + fossil_idr + shock_x_idr + log_gdp_pc | iso3_code + year,
+                   data = reg_df, panel.id = ~iso3_code + year, vcov = "DK")
+m4_de_sov_dk <- feols(de_esi ~ ren_share + fossil_idr + vre_share + log_gdp_pc | iso3_code + year,
+                      data = sov_df, panel.id = ~iso3_code + year, vcov = "DK")
+m5_sj_sov_dk <- feols(sj_esi ~ de_esi + ren_share + clean_access_score + carbon_int_scaled + log_gdp_pc | iso3_code + year,
+                      data = sov_df, panel.id = ~iso3_code + year, vcov = "DK")
+
+# 6. Bartik Shift-Share 2SLS Instrumental Variables (ERA5 potential x Global PV/Wind LCOE drop)
+era5_df <- filter(reg_df, era5_direct_match == 1L)
+
+iv_vre_full_dk <- feols(de_esi ~ fossil_idr + log_gdp_pc | iso3_code + year | vre_share ~ bartik_solar_iv + bartik_wind_iv,
+                        data = reg_df, panel.id = ~iso3_code + year, vcov = "DK")
+iv_vre_sov_dk <- feols(de_esi ~ fossil_idr + log_gdp_pc | iso3_code + year | vre_share ~ bartik_solar_iv + bartik_wind_iv,
+                       data = sov_df, panel.id = ~iso3_code + year, vcov = "DK")
+iv_vre_era5_dk <- feols(de_esi ~ fossil_idr + log_gdp_pc | iso3_code + year | vre_share ~ bartik_solar_iv + bartik_wind_iv,
+                        data = era5_df, panel.id = ~iso3_code + year, vcov = "DK")
+iv_vre_full_cl <- feols(de_esi ~ fossil_idr + log_gdp_pc | iso3_code + year | vre_share ~ bartik_solar_iv + bartik_wind_iv,
+                        data = reg_df, cluster = ~iso3_code)
+iv_ren_full_dk <- feols(de_esi ~ fossil_idr + log_gdp_pc | iso3_code + year | ren_share ~ bartik_solar_iv + bartik_wind_iv,
+                        data = reg_df, panel.id = ~iso3_code + year, vcov = "DK")
+
+get_iv_f <- function(mod) {
+  fs <- tryCatch(fitstat(mod, "ivf1", simplify = TRUE), error = function(e) NULL)
+  if (!is.null(fs) && !is.na(fs$stat)) return(as.numeric(fs$stat))
+  fw <- tryCatch(fitstat(mod, "ivwald1", simplify = TRUE), error = function(e) NULL)
+  if (!is.null(fw) && !is.na(fw$stat)) return(as.numeric(fw$stat))
+  NA_real_
+}
+
+adv_tbl <- bind_rows(
+  extract_tidy(m1_de_dk, "DK_DE_ESI_Full"),
+  extract_tidy(m2_sj_dk, "DK_SJ_ESI_Full"),
+  extract_tidy(m3_dyn_dk, "DK_Dynamic_DE_ESI"),
+  extract_tidy(m4_de_sov_dk, "DK_DE_ESI_Sovereign"),
+  extract_tidy(m5_sj_sov_dk, "DK_SJ_ESI_Sovereign"),
+  extract_tidy(iv_vre_full_dk, "Bartik_2SLS_VRE_Full_DK"),
+  extract_tidy(iv_vre_sov_dk, "Bartik_2SLS_VRE_Sovereign_DK"),
+  extract_tidy(iv_vre_era5_dk, "Bartik_2SLS_VRE_ERA5_DK"),
+  extract_tidy(iv_vre_full_cl, "Bartik_2SLS_VRE_Full_Cluster"),
+  extract_tidy(iv_ren_full_dk, "Bartik_2SLS_REN_Full_DK")
+)
+write.csv(adv_tbl, file.path(tables_dir, "advanced_econometrics_r.csv"), row.names = FALSE)
+
+adv_summary <- list(
+  pesaran_cd = list(
+    de_esi_full = cd_de,
+    sj_esi_full = cd_sj,
+    de_esi_sovereign = cd_de_sov
+  ),
+  driscoll_kraay = list(
+    m1_ren_est = unname(coef(m1_de_dk)["ren_share"]),
+    m1_ren_se_dk = unname(se(m1_de_dk)["ren_share"]),
+    m1_vre_est = unname(coef(m1_de_dk)["vre_share"]),
+    m1_vre_se_dk = unname(se(m1_de_dk)["vre_share"]),
+    m3_lag_de_est = unname(coef(m3_dyn_dk)["l(de_esi, 1)"]),
+    m3_lag_de_se_dk = unname(se(m3_dyn_dk)["l(de_esi, 1)"]),
+    m3_dren_est = unname(coef(m3_dyn_dk)["d(ren_share, 1)"]),
+    m3_dren_se_dk = unname(se(m3_dyn_dk)["d(ren_share, 1)"]),
+    m4_vre_sov_est = unname(coef(m4_de_sov_dk)["vre_share"]),
+    m4_vre_sov_se_dk = unname(se(m4_de_sov_dk)["vre_share"])
+  ),
+  bartik_iv = list(
+    vre_full_dk = list(
+      estimate = unname(coef(iv_vre_full_dk)["fit_vre_share"]),
+      se_dk = unname(se(iv_vre_full_dk)["fit_vre_share"]),
+      p_dk = unname(pvalue(iv_vre_full_dk)["fit_vre_share"]),
+      first_stage_f = get_iv_f(iv_vre_full_dk),
+      n_obs = nobs(iv_vre_full_dk)
+    ),
+    vre_sov_dk = list(
+      estimate = unname(coef(iv_vre_sov_dk)["fit_vre_share"]),
+      se_dk = unname(se(iv_vre_sov_dk)["fit_vre_share"]),
+      p_dk = unname(pvalue(iv_vre_sov_dk)["fit_vre_share"]),
+      first_stage_f = get_iv_f(iv_vre_sov_dk),
+      n_obs = nobs(iv_vre_sov_dk)
+    ),
+    vre_era5_dk = list(
+      estimate = unname(coef(iv_vre_era5_dk)["fit_vre_share"]),
+      se_dk = unname(se(iv_vre_era5_dk)["fit_vre_share"]),
+      p_dk = unname(pvalue(iv_vre_era5_dk)["fit_vre_share"]),
+      first_stage_f = get_iv_f(iv_vre_era5_dk),
+      n_obs = nobs(iv_vre_era5_dk)
+    ),
+    vre_full_cluster = list(
+      estimate = unname(coef(iv_vre_full_cl)["fit_vre_share"]),
+      se_cl = unname(se(iv_vre_full_cl)["fit_vre_share"]),
+      p_cl = unname(pvalue(iv_vre_full_cl)["fit_vre_share"]),
+      first_stage_f = get_iv_f(iv_vre_full_cl),
+      n_obs = nobs(iv_vre_full_cl)
+    ),
+    ren_full_dk = list(
+      estimate = unname(coef(iv_ren_full_dk)["fit_ren_share"]),
+      se_dk = unname(se(iv_ren_full_dk)["fit_ren_share"]),
+      p_dk = unname(pvalue(iv_ren_full_dk)["fit_ren_share"]),
+      first_stage_f = get_iv_f(iv_ren_full_dk),
+      n_obs = nobs(iv_ren_full_dk)
+    )
+  )
+)
+write_json(adv_summary, file.path(tables_dir, "advanced_econometrics_summary.json"), auto_unbox = TRUE, pretty = TRUE)
+
 cat(sprintf("[R-Network] Wrote TWFE (%d rows), 2022 Event Study (%d years), and Sun-Abraham ATT=%.4f (SE=%.4f).\n",
             nrow(res_tbl), nrow(es_tbl), sun_tbl$overall_att[1], sun_tbl$overall_att_se[1]))
+cat(sprintf("[R-AdvEcon] Pesaran CD(DE-ESI)=%.2f (p=%.2e); Bartik VRE 2SLS=%.4f (SE_DK=%.4f, F1=%.2f); ERA5 2SLS=%.4f (F1=%.2f).\n",
+            cd_de$cd_stat, cd_de$p_value,
+            adv_summary$bartik_iv$vre_full_dk$estimate, adv_summary$bartik_iv$vre_full_dk$se_dk, adv_summary$bartik_iv$vre_full_dk$first_stage_f,
+            adv_summary$bartik_iv$vre_era5_dk$estimate, adv_summary$bartik_iv$vre_era5_dk$first_stage_f))

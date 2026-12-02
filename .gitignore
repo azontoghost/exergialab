@@ -44,6 +44,7 @@ pipeline/data/
 *.parquet
 *.nc
 *.gpkg
+*.zip
 *.png
 *.svg
 .env*
