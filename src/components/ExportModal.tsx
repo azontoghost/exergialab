@@ -7,6 +7,7 @@ import {
   triggerTextDownload,
 } from '../engine/codeGenerator';
 import { buildBibtexCitation, generateLatexBooktabsTable } from '../engine/publicationExport';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type {
   ComputedCountryResult,
   ModelParameters,
@@ -30,6 +31,7 @@ export function ExportModal({
 }: ExportModalProps) {
   const [busy, setBusy] = useState(false);
   const [copiedBib, setCopiedBib] = useState(false);
+  const dialogRef = useAccessibleModal(isOpen, onClose);
 
   const mcMap = useMemo(() => {
     const map = new Map<string, MonteCarloCountrySummary>();
@@ -90,7 +92,9 @@ export function ExportModal({
       onClick={onClose}
     >
       <div
-        className="bg-white border border-slate-200 rounded-lg max-w-lg w-full p-6 space-y-5 shadow-lg"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-white border border-slate-200 rounded-lg max-w-lg w-full p-6 space-y-5 shadow-lg outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-100">
@@ -98,7 +102,7 @@ export function ExportModal({
             <h2 id="export-modal-title" className="text-base font-bold text-slate-950">
               Export Harmonized Databank &amp; Replication Pack
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-600 mt-1">
               Synced to current weights, shadow prices, ERA5 physics constants, Monte Carlo rank CIs, and scenario ({params.shockScenario}).
             </p>
           </div>
@@ -106,9 +110,9 @@ export function ExportModal({
             type="button"
             onClick={onClose}
             aria-label="Close export modal"
-            className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+            className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 

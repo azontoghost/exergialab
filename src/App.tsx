@@ -162,8 +162,28 @@ export default function App() {
     }
   };
 
+  const activeModuleTitle: Record<WorkspaceTab, string> = {
+    indices: 'Indices Workbench',
+    mrio: 'Exergy MRIO & Dynamic EROI Lab',
+    hourly: 'Hourly Grid Marginal Dispatch Lab',
+    harmonizer: 'Bayesian Energy Balance Harmonizer',
+    wargame: 'Geopolitical War-Game & Live Data Lab',
+    databank: 'Polyglot Code & Databank Lab',
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-md focus:bg-[#1b4b8a] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {`Active module: ${activeModuleTitle[activeTab]}. Selected territory: ${selectedResult?.name ?? selectedIso}. Scenario: ${SHOCK_SCENARIOS[params.shockScenario].shortLabel}.${compareEnabled ? ` Comparing against ${baselineLabel}.` : ''}`}
+      </div>
+
       <Header
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -171,7 +191,13 @@ export default function App() {
         onOpenReproduce={() => setReproduceOpen(true)}
       />
 
-      <main className="flex-1">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        role="tabpanel"
+        aria-labelledby={`tab-${activeTab}`}
+        className="flex-1 outline-none"
+      >
         {activeTab === 'indices' && (
           <IndicesWorkbench
             countries={allCountries}
@@ -241,65 +267,65 @@ export default function App() {
       </main>
 
       <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#0c1220]/90 backdrop-blur-xs mt-12 transition-colors">
-        <div className="max-w-[1440px] mx-auto px-6 py-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="max-w-[1440px] mx-auto px-6 py-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-300">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-[var(--font-serif)] text-sm font-semibold text-slate-900 dark:text-slate-100">
                 ExergiaLab
               </span>
-              <span className="text-slate-300 dark:text-slate-700">·</span>
-              <span className="text-slate-600 dark:text-slate-400">
+              <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">·</span>
+              <span className="text-slate-700 dark:text-slate-300">
                 Samuel Asumadu Sarkodie · Independent Researcher
               </span>
               <a
                 href={ZENODO_DOI_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#d6d3cb] dark:border-[#b08d57]/35 bg-[#f9f8f4] dark:bg-[#151e30] font-mono text-[11px] text-[#8a6428] dark:text-[#d4af6a] hover:border-[#b08d57] transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#d6d3cb] dark:border-[#b08d57]/35 bg-[#f9f8f4] dark:bg-[#151e30] font-mono text-[11px] text-[#78551f] dark:text-[#e2c07d] hover:border-[#b08d57] transition-colors"
               >
                 <span>DOI: 10.5281/zenodo.24768655</span>
-                <ExternalLink className="w-2.5 h-2.5" />
+                <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
               </a>
               <button
                 type="button"
                 onClick={handleCopyCitation}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1b2840] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1b2840] transition-colors cursor-pointer"
               >
                 {copiedCitation ? (
-                  <Check className="w-3 h-3 text-emerald-700" />
+                  <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 ) : (
-                  <Copy className="w-3 h-3 text-slate-500" />
+                  <Copy className="w-3 h-3 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 )}
                 <span>{copiedCitation ? 'Citation Copied' : 'Copy Citation'}</span>
               </button>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               Open-Access Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch &amp; Safe-Just Sustainability Workbench
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <nav aria-label="Footer quick links" className="flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => setActiveTab('harmonizer')}
-              className="hover:text-slate-900 transition-colors cursor-pointer"
+              className="py-1 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
             >
               Dataset Crosswalk
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('databank')}
-              className="hover:text-slate-900 transition-colors cursor-pointer"
+              className="py-1 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
             >
               Python · R · Stata · CI &amp; Packages
             </button>
             <button
               type="button"
               onClick={() => setExportOpen(true)}
-              className="hover:text-slate-900 transition-colors cursor-pointer"
+              className="py-1 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
             >
               Download Replication Bundle
             </button>
-          </div>
+          </nav>
         </div>
       </footer>
 

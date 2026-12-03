@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy, Terminal, X } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { ModelParameters } from '../types/energy';
 
 interface ReproduceDrawerProps {
@@ -17,6 +18,7 @@ export function ReproduceDrawer({
 }: ReproduceDrawerProps) {
   const [lang, setLang] = useState<'python' | 'r' | 'stata'>('python');
   const [copied, setCopied] = useState(false);
+  const dialogRef = useAccessibleModal(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -93,17 +95,23 @@ xtreg de_esi_repro ren_share fossil_idr vre_share log_gdp_pc i.year ///
       className="fixed inset-0 z-50 flex justify-end bg-slate-950/40"
       role="dialog"
       aria-modal="true"
-      aria-label="Reproduce in Python, R, or Stata"
+      aria-labelledby="reproduce-drawer-title"
+      onClick={onClose}
     >
-      <div className="bg-white w-full max-w-xl h-full shadow-2xl border-l border-slate-200 flex flex-col">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white w-full max-w-xl h-full shadow-2xl border-l border-slate-200 flex flex-col outline-none"
+      >
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-blue-700" />
+            <Terminal className="w-4 h-4 text-blue-700" aria-hidden="true" />
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-700">
                 Polyglot Reproducibility Drawer
               </div>
-              <h2 className="text-sm font-bold text-slate-950">
+              <h2 id="reproduce-drawer-title" className="text-sm font-bold text-slate-950">
                 Reproduce Analysis ({selectedIso}) in Python · R · Stata
               </h2>
             </div>
@@ -112,18 +120,23 @@ xtreg de_esi_repro ren_share fossil_idr vre_share log_gdp_pc i.year ///
             type="button"
             onClick={onClose}
             aria-label="Close Reproduce Drawer"
-            className="p-1.5 rounded hover:bg-slate-100 text-slate-500 cursor-pointer"
+            className="p-1.5 rounded hover:bg-slate-100 text-slate-600 cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         <div className="px-6 pt-4 flex items-center justify-between gap-2">
-          <div className="inline-flex rounded-md border border-slate-200 p-0.5 bg-slate-50">
+          <div
+            role="group"
+            aria-label="Reproducibility code language"
+            className="inline-flex rounded-md border border-slate-200 p-0.5 bg-slate-50"
+          >
             {(['python', 'r', 'stata'] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
+                aria-pressed={lang === tab}
                 onClick={() => setLang(tab)}
                 className={`px-3 py-1 text-xs font-semibold rounded transition-colors cursor-pointer ${
                   lang === tab

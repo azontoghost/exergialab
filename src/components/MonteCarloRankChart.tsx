@@ -129,7 +129,11 @@ export function MonteCarloRankChart({
 
         <div className="flex flex-wrap items-center gap-2">
           {nTotal > 28 && (
-            <div className="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-md">
+            <div
+              role="group"
+              aria-label="Rank slice view"
+              className="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-md"
+            >
               {(
                 [
                   ['top25', 'Top 25'],
@@ -141,6 +145,7 @@ export function MonteCarloRankChart({
                 <button
                   key={mode}
                   type="button"
+                  aria-pressed={sliceMode === mode}
                   onClick={() => setSliceMode(mode)}
                   className={`px-2 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
                     sliceMode === mode ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
@@ -152,9 +157,14 @@ export function MonteCarloRankChart({
             </div>
           )}
 
-          <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-md">
+          <div
+            role="group"
+            aria-label="Rank index metric"
+            className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-md"
+          >
             <button
               type="button"
+              aria-pressed={metric === 'de'}
               onClick={() => setMetric('de')}
               className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
                 metric === 'de' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
@@ -164,6 +174,7 @@ export function MonteCarloRankChart({
             </button>
             <button
               type="button"
+              aria-pressed={metric === 'sj'}
               onClick={() => setMetric('sj')}
               className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
                 metric === 'sj' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
@@ -245,8 +256,18 @@ export function MonteCarloRankChart({
             return (
               <g
                 key={item.iso3}
+                tabIndex={0}
+                role="button"
+                aria-pressed={isSelected}
+                aria-label={`${item.name} (${item.iso3}): ${metric === 'de' ? 'DE-ESI' : 'SJ-ESI'} median rank #${med}, 95% confidence interval #${lo95} to #${hi95}, mean score ${scoreMean.toFixed(3)}`}
                 onClick={() => onSelectIso(item.iso3)}
-                className="cursor-pointer"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectIso(item.iso3);
+                  }
+                }}
+                className="cursor-pointer focus:outline-none"
               >
                 {isSelected && (
                   <rect

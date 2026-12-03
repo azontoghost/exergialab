@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Bar,
   BarChart,
@@ -20,6 +20,8 @@ import {
   ArrowUpDown,
   BookOpen,
   Check,
+  ChevronDown,
+  ChevronUp,
   Download,
   GitCompareArrows,
   Link2,
@@ -112,6 +114,7 @@ export function IndicesWorkbench({
   const [pageSize, setPageSize] = useState<number>(25);
   const [pageIndex, setPageIndex] = useState<number>(0);
   const [pubStudioOpen, setPubStudioOpen] = useState<boolean>(false);
+  const [mobileRailOpen, setMobileRailOpen] = useState<boolean>(false);
 
   const quadrantSvgRef = useRef<SVGSVGElement | null>(null);
 
@@ -377,7 +380,11 @@ export function IndicesWorkbench({
 
       {/* Shock Scenario Segmented Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-md">
+        <div
+          role="group"
+          aria-label="Geopolitical and policy shock scenarios"
+          className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-md"
+        >
           {(Object.keys(SHOCK_SCENARIOS) as ShockScenarioId[]).map((sid) => {
             const sc = SHOCK_SCENARIOS[sid];
             const isActive = params.shockScenario === sid;
@@ -385,6 +392,7 @@ export function IndicesWorkbench({
               <button
                 key={sid}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => onUpdateParams((p) => ({ ...p, shockScenario: sid }))}
                 className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
@@ -401,6 +409,7 @@ export function IndicesWorkbench({
         <div className="flex items-center gap-2">
           <button
             type="button"
+            aria-pressed={showMonteCarlo}
             onClick={() => setShowMonteCarlo((s) => !s)}
             className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
@@ -411,7 +420,7 @@ export function IndicesWorkbench({
             onClick={onOpenScorecard}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 bg-white hover:bg-blue-50 border border-blue-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Share2 className="w-3.5 h-3.5" />
+            <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Embed {selectedResult?.iso3} Scorecard</span>
           </button>
         </div>
@@ -464,21 +473,40 @@ export function IndicesWorkbench({
 
       {/* Main Asymmetric Split Console */}
       <div className="grid grid-cols-1 xl:grid-cols-[330px_1fr] gap-6 items-start">
-        {/* Left Calibration Parameter Rail */}
-        <aside className="bg-white border border-slate-200 rounded-lg p-5 space-y-5">
+        {/* Left Calibration Parameter Rail (Collapsible on < xl, Sticky on xl+) */}
+        <aside
+          aria-label="Model calibration parameters"
+          className="bg-white border border-slate-200 rounded-lg p-5 space-y-5 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto"
+        >
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <SlidersHorizontal className="w-4 h-4 text-slate-500" />
+              <SlidersHorizontal className="w-4 h-4 text-slate-500" aria-hidden="true" />
               <span>{compareEnabled ? 'Active Scenario (B)' : 'Model Calibration'}</span>
             </div>
-            <button
-              type="button"
-              onClick={onResetParams}
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-blue-700 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset</span>
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={onResetParams}
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-blue-700 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
+              <button
+                type="button"
+                aria-expanded={mobileRailOpen}
+                aria-controls="indices-calibration-sliders"
+                onClick={() => setMobileRailOpen((o) => !o)}
+                className="xl:hidden inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded transition-colors cursor-pointer"
+              >
+                <span>{mobileRailOpen ? 'Hide' : 'Tune'}</span>
+                {mobileRailOpen ? (
+                  <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-md p-3">
@@ -486,10 +514,14 @@ export function IndicesWorkbench({
             <div>{activeShock.summary}</div>
           </div>
 
-          <div className="space-y-3.5">
-            <h2 className="text-xs font-semibold text-slate-900 tracking-wide">
-              DE-ESI Pillar Weights &amp; Grid Parameters
-            </h2>
+          <div
+            id="indices-calibration-sliders"
+            className={`${mobileRailOpen ? 'block' : 'hidden'} xl:block space-y-5`}
+          >
+            <div className="space-y-3.5">
+              <h2 className="text-xs font-semibold text-slate-900 tracking-wide">
+                DE-ESI Pillar Weights &amp; Grid Parameters
+              </h2>
 
             <SliderControl
               label={
@@ -629,11 +661,14 @@ export function IndicesWorkbench({
           <div className="pt-3 border-t border-slate-100">
             <button
               type="button"
+              aria-expanded={showFormulas}
+              aria-controls="indices-equations-panel"
               onClick={() => setShowFormulas((s) => !s)}
               className="w-full py-2 px-3 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors cursor-pointer"
             >
               {showFormulas ? 'Hide Mathematical Equations' : 'Inspect Mathematical Equations'}
             </button>
+          </div>
           </div>
         </aside>
 
@@ -758,7 +793,11 @@ export function IndicesWorkbench({
 
           {/* Optional Live Equation Specification Panel */}
           {showFormulas && selectedResult && (
-            <section className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs leading-relaxed space-y-3 border border-slate-800">
+            <section
+              id="indices-equations-panel"
+              aria-label="Live parameterized scientific equations"
+              className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs leading-relaxed space-y-3 border border-slate-800"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
                 <div className="text-slate-200 font-semibold text-xs">
                   Live Parameterized Scientific Equations — {selectedResult.name} ({selectedResult.iso3})
@@ -1037,13 +1076,18 @@ export function IndicesWorkbench({
           )}
 
           {/* High-Density Global Panel Table with Monte Carlo 95% Rank CIs */}
-          <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+          <section aria-label="Global economy index panel" className="bg-white border border-slate-200 rounded-lg overflow-hidden">
             <div className="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-md">
+              <div
+                role="group"
+                aria-label="Filter economies by region"
+                className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-md"
+              >
                 {REGION_FILTERS.map((rg) => (
                   <button
                     key={rg}
                     type="button"
+                    aria-pressed={regionFilter === rg}
                     onClick={() => {
                       setRegionFilter(rg);
                       setPageIndex(0);
@@ -1061,16 +1105,17 @@ export function IndicesWorkbench({
 
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative w-full sm:w-64">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                   <input
-                    type="text"
+                    type="search"
+                    aria-label={`Search ${results.length} countries and territories`}
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
                       setPageIndex(0);
                     }}
                     placeholder={`Search ${results.length} countries & territories...`}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
+                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-blue-600 focus:bg-white"
                   />
                 </div>
                 <select
@@ -1124,8 +1169,16 @@ export function IndicesWorkbench({
                       return (
                         <tr
                           key={row.iso3}
+                          tabIndex={0}
+                          aria-selected={isSelected}
                           onClick={() => onSelectIso(row.iso3)}
-                          className={`transition-colors cursor-pointer ${
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              onSelectIso(row.iso3);
+                            }
+                          }}
+                          className={`transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-700 ${
                             isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
                           }`}
                         >
@@ -1255,26 +1308,31 @@ function SliderControl({
   display: string;
   onChange: (val: number) => void;
 }) {
+  const sliderId = useId();
   const changed = baselineValue !== undefined && Math.abs(value - baselineValue) > 1e-6;
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1">
       <div className="flex items-center justify-between text-xs gap-2">
-        <span className="text-slate-600 truncate">{label}</span>
+        <label htmlFor={sliderId} className="text-slate-700 truncate cursor-pointer">
+          {label}
+        </label>
         <span className="font-mono tabular-nums font-medium text-slate-900 whitespace-nowrap">
           {display}
           {changed && (
-            <span className="text-[11px] text-slate-400 ml-1">
+            <span className="text-[11px] text-slate-500 ml-1">
               (base {baselineValue >= 20 ? `$${baselineValue}` : baselineValue.toFixed(2)})
             </span>
           )}
         </span>
       </div>
       <input
+        id={sliderId}
         type="range"
         min={min}
         max={max}
         step={step}
         value={value}
+        aria-valuetext={display}
         onChange={(e) => onChange(parseFloat(e.target.value))}
         className="w-full sci-slider"
       />
@@ -1302,14 +1360,14 @@ function KpiCell({
         ? 'text-rose-700'
         : deltaTone === 'warning'
           ? 'text-amber-700'
-          : 'text-slate-500';
+          : 'text-slate-600';
 
   return (
     <div className="space-y-1">
-      <div className="text-xs text-slate-500 font-medium">{label}</div>
+      <div className="text-xs text-slate-600 font-medium">{label}</div>
       <div className="flex items-baseline gap-1.5">
         <span className="text-2xl font-bold font-mono tabular-nums text-slate-950">{value}</span>
-        <span className="text-xs font-mono text-slate-400">{unit}</span>
+        <span className="text-xs font-mono text-slate-500">{unit}</span>
       </div>
       <div className={`text-xs font-mono tabular-nums ${toneClass}`}>{delta}</div>
     </div>
@@ -1331,17 +1389,19 @@ function SortableHeader({
 }) {
   const isActive = active === field;
   return (
-    <th className="py-2.5 px-3 text-right whitespace-nowrap">
+    <th
+      aria-sort={isActive ? (desc ? 'descending' : 'ascending') : 'none'}
+      className="py-2.5 px-3 text-right whitespace-nowrap"
+    >
       <button
         type="button"
         onClick={() => onSort(field)}
         className={`inline-flex items-center gap-1 cursor-pointer transition-colors ${
-          isActive ? 'text-blue-700' : 'text-slate-600 hover:text-slate-950'
+          isActive ? 'text-blue-700' : 'text-slate-700 hover:text-slate-950'
         }`}
       >
         <span>{label}</span>
-        <ArrowUpDown className={`w-3 h-3 ${isActive ? 'opacity-100' : 'opacity-40'}`} />
-        {isActive && <span className="sr-only">{desc ? 'descending' : 'ascending'}</span>}
+        <ArrowUpDown className={`w-3 h-3 ${isActive ? 'opacity-100' : 'opacity-45'}`} aria-hidden="true" />
       </button>
     </th>
   );

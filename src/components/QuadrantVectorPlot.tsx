@@ -363,19 +363,32 @@ export function QuadrantVectorPlot({
           return (
             <g
               key={r.iso3}
+              tabIndex={0}
+              role="button"
+              aria-pressed={isSelected}
+              aria-label={`${r.name} (${r.iso3}): DE-ESI ${r.deEsi.toFixed(3)}, SJ-ESI ${r.sjEsi.toFixed(3)}`}
               onClick={() => onSelectIso(r.iso3)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectIso(r.iso3);
+                }
+              }}
               onMouseEnter={() => setHoveredIso(r.iso3)}
               onMouseLeave={() => setHoveredIso(null)}
-              className="cursor-pointer"
+              onFocus={() => setHoveredIso(r.iso3)}
+              onBlur={() => setHoveredIso(null)}
+              className="cursor-pointer outline-none"
             >
-              {isSelected && (
+              {(isSelected || isHovered) && (
                 <circle
                   cx={cx}
                   cy={cy}
                   r={rad + 4}
                   fill="none"
-                  stroke="#0f172a"
-                  strokeWidth={1.6}
+                  stroke={isSelected ? '#0f172a' : '#2563eb'}
+                  strokeWidth={isSelected ? 1.6 : 1.4}
+                  strokeDasharray={isSelected ? undefined : '2.5 2'}
                   className="svg-selected-ring"
                 />
               )}

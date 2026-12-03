@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from 'react';
 import { Download, Trash2, Upload, X } from 'lucide-react';
 import { CUSTOM_CSV_TEMPLATE, parseCustomCountryCsv } from '../engine/csvParser';
 import { triggerTextDownload } from '../engine/codeGenerator';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { CountryEnergyProfile } from '../types/energy';
 
 interface CsvUploadModalProps {
@@ -22,6 +23,7 @@ export function CsvUploadModal({
   const [csvText, setCsvText] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const dialogRef = useAccessibleModal(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -67,7 +69,9 @@ export function CsvUploadModal({
       onClick={onClose}
     >
       <div
-        className="bg-white border border-slate-200 rounded-lg max-w-xl w-full p-6 space-y-4 shadow-lg"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-white border border-slate-200 rounded-lg max-w-xl w-full p-6 space-y-4 shadow-lg outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-100">
@@ -75,7 +79,7 @@ export function CsvUploadModal({
             <h2 id="csv-upload-title" className="text-base font-bold text-slate-950">
               Custom Subnational / Firm-Level CSV Scorer
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-600 mt-1">
               Upload bidding zones, provinces, or utility portfolios to score DE-ESI, SJ-ESI, and Monte Carlo rank CIs immediately without editing code.
             </p>
           </div>
@@ -83,9 +87,9 @@ export function CsvUploadModal({
             type="button"
             onClick={onClose}
             aria-label="Close CSV upload modal"
-            className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+            className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -129,12 +133,12 @@ export function CsvUploadModal({
         </div>
 
         {errorMsg && (
-          <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">
+          <div role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">
             {errorMsg}
           </div>
         )}
         {successMsg && (
-          <div className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2">
+          <div role="status" className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2">
             {successMsg}
           </div>
         )}

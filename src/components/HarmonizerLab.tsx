@@ -126,6 +126,8 @@ export function HarmonizerLab({
           </select>
           <button
             type="button"
+            aria-expanded={showBayesEq}
+            aria-controls="bayes-equations-panel"
             onClick={() => setShowBayesEq((s) => !s)}
             className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
@@ -135,7 +137,11 @@ export function HarmonizerLab({
       </div>
 
       {showBayesEq && (
-        <section className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800">
+        <section
+          id="bayes-equations-panel"
+          aria-label="Bayesian measurement-error assimilation equations"
+          className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
             <div className="text-slate-200 font-semibold">
               Hierarchical Bayesian Measurement-Error Assimilation — {selectedCountry.name} ({selectedCountry.iso3})
@@ -264,13 +270,14 @@ export function HarmonizerLab({
               </p>
             </div>
             <div className="relative w-full sm:w-44 shrink-0">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
               <input
-                type="text"
+                type="search"
+                aria-label="Filter territories by name or ISO3"
                 value={territoryFilter}
                 onChange={(e) => setTerritoryFilter(e.target.value)}
                 placeholder="Filter territory..."
-                className="w-full pl-8 pr-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
+                className="w-full pl-8 pr-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-blue-600 focus:bg-white"
               />
             </div>
           </div>
@@ -283,6 +290,7 @@ export function HarmonizerLab({
                 <button
                   key={r.iso3}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => onSelectIso(r.iso3)}
                   className={`w-full py-2.5 px-2.5 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer ${
                     isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
@@ -331,22 +339,28 @@ export function HarmonizerLab({
           </div>
 
           <div className="relative w-full md:w-64">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             <input
-              type="text"
+              type="search"
+              aria-label="Search open-access dataset crosswalk by variable or dataset"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search dataset or symbol..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
+              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-blue-600 focus:bg-white"
             />
           </div>
         </div>
 
-        <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-1">
+        <div
+          role="group"
+          aria-label="Filter crosswalk by research pillar"
+          className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-1"
+        >
           {CROSSWALK_FILTERS.map((pf) => (
             <button
               key={pf}
               type="button"
+              aria-pressed={pillarFilter === pf}
               onClick={() => setPillarFilter(pf)}
               className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 pillarFilter === pf
@@ -378,20 +392,20 @@ export function HarmonizerLab({
                     ) : (
                       <span className="font-mono">{row.variable}</span>
                     )}
-                    <div className="text-[11px] font-sans text-slate-400 font-normal mt-0.5">
+                    <div className="text-[11px] font-sans text-slate-500 font-normal mt-0.5">
                       {row.pillar}
                     </div>
                   </td>
                   <td className="py-3 px-4 text-slate-800 max-w-xs">{row.description}</td>
                   <td className="py-3 px-4 text-slate-900 font-medium max-w-sm">
                     {row.primaryDatasets}
-                    <div className="text-[11px] text-slate-500 font-normal mt-0.5">
+                    <div className="text-[11px] text-slate-600 font-normal mt-0.5">
                       {row.licenseNote}
                     </div>
                   </td>
-                  <td className="py-3 px-4 font-mono text-[11px] text-slate-600 whitespace-nowrap">
+                  <td className="py-3 px-4 font-mono text-[11px] text-slate-700 whitespace-nowrap">
                     <div>{row.spatialKey}</div>
-                    <div className="text-slate-400 mt-0.5">{row.granularity}</div>
+                    <div className="text-slate-500 mt-0.5">{row.granularity}</div>
                   </td>
                 </tr>
               ))}

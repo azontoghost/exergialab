@@ -213,6 +213,8 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <button
             type="button"
+            aria-expanded={showEquations}
+            aria-controls="wargame-equations-panel"
             onClick={() => setShowEquations((s) => !s)}
             className="px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
           >
@@ -220,6 +222,7 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
           </button>
           <button
             type="button"
+            aria-pressed={sovereignOnly}
             onClick={() => setSovereignOnly((v) => !v)}
             className={`px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors cursor-pointer ${
               sovereignOnly
@@ -242,7 +245,11 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
       </div>
 
       {showEquations && (
-        <section className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800">
+        <section
+          id="wargame-equations-panel"
+          aria-label="Compound shock perturbation and mineral EROI equations"
+          className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
             <div className="text-slate-200 font-semibold">
               Compound Shock Perturbation &amp; Mineral–EROI Feedback Equations
@@ -303,7 +310,7 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
           </div>
 
           <div className="space-y-3 text-xs">
-            <label className="block">
+            <label className="block cursor-pointer">
               <div className="flex justify-between font-medium text-slate-700 mb-1">
                 <span>Hormuz / Maritime Chokepoint Disruption</span>
                 <span className="font-mono text-slate-900">{hormuzClosurePct}%</span>
@@ -314,12 +321,13 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
                 max={100}
                 step={5}
                 value={hormuzClosurePct}
+                aria-valuetext={`${hormuzClosurePct} percent`}
                 onChange={(e) => setHormuzClosurePct(Number(e.target.value))}
-                className="w-full accent-blue-700"
+                className="w-full sci-slider"
               />
             </label>
 
-            <label className="block">
+            <label className="block cursor-pointer">
               <div className="flex justify-between font-medium text-slate-700 mb-1">
                 <span>Critical Mineral / Polysilicon Embargo</span>
                 <span className="font-mono text-slate-900">{mineralEmbargoPct}%</span>
@@ -330,12 +338,13 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
                 max={100}
                 step={5}
                 value={mineralEmbargoPct}
+                aria-valuetext={`${mineralEmbargoPct} percent`}
                 onChange={(e) => setMineralEmbargoPct(Number(e.target.value))}
-                className="w-full accent-amber-600"
+                className="w-full sci-slider"
               />
             </label>
 
-            <label className="block">
+            <label className="block cursor-pointer">
               <div className="flex justify-between font-medium text-slate-700 mb-1">
                 <span>Extended Dunkelflaute Stress Window</span>
                 <span className="font-mono text-slate-900">{dunkelflauteStressDays} days</span>
@@ -346,14 +355,15 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
                 max={21}
                 step={1}
                 value={dunkelflauteStressDays}
+                aria-valuetext={`${dunkelflauteStressDays} days`}
                 onChange={(e) => setDunkelflauteStressDays(Number(e.target.value))}
-                className="w-full accent-rose-700"
+                className="w-full sci-slider"
               />
             </label>
 
             <hr className="border-slate-200" />
 
-            <label className="block">
+            <label className="block cursor-pointer">
               <div className="flex justify-between font-medium text-slate-700 mb-1">
                 <span>Closed-Loop Mineral Recycling Policy</span>
                 <span className="font-mono text-emerald-700">{recyclingRatePct}%</span>
@@ -364,12 +374,13 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
                 max={80}
                 step={5}
                 value={recyclingRatePct}
+                aria-valuetext={`${recyclingRatePct} percent`}
                 onChange={(e) => setRecyclingRatePct(Number(e.target.value))}
-                className="w-full accent-emerald-700"
+                className="w-full sci-slider"
               />
             </label>
 
-            <label className="block">
+            <label className="block cursor-pointer">
               <div className="flex justify-between font-medium text-slate-700 mb-1">
                 <span>Global Copper Ore Head Grade</span>
                 <span className="font-mono text-slate-900">{copperOreGradePct.toFixed(2)}%</span>
@@ -380,8 +391,9 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
                 max={1.0}
                 step={0.05}
                 value={copperOreGradePct}
+                aria-valuetext={`${copperOreGradePct.toFixed(2)} percent`}
                 onChange={(e) => setCopperOreGradePct(Number(e.target.value))}
-                className="w-full accent-slate-700"
+                className="w-full sci-slider"
               />
             </label>
           </div>
@@ -426,6 +438,7 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
             </h2>
             <div className="flex items-center gap-2">
               <select
+                aria-label="Filter league table by region"
                 value={regionFilter}
                 onChange={(e) => setRegionFilter(e.target.value as RegionGroup)}
                 className="text-xs border border-slate-300 rounded px-2 py-1 bg-white"
@@ -438,6 +451,7 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
               </select>
               <input
                 type="search"
+                aria-label="Filter league table by ISO3 or country name"
                 placeholder="Filter ISO3 or country…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -465,15 +479,23 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
                 {simulatedEconomies.slice(0, 60).map((row, idx) => (
                   <tr
                     key={row.iso3_code}
+                    tabIndex={0}
+                    aria-selected={row.iso3_code === selectedIso}
                     onClick={() => onSelectIso(row.iso3_code)}
-                    className={`cursor-pointer transition-colors ${
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onSelectIso(row.iso3_code);
+                      }
+                    }}
+                    className={`cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-700 ${
                       row.iso3_code === selectedIso ? 'bg-blue-50' : 'hover:bg-slate-50'
                     }`}
                   >
                     <td className="py-1.5 px-3 font-mono text-slate-500">{idx + 1}</td>
                     <td className="py-1.5 px-3 font-medium text-slate-900">
                       {row.country_name}{' '}
-                      <span className="text-slate-400 font-mono">({row.iso3_code})</span>
+                      <span className="text-slate-500 font-mono">({row.iso3_code})</span>
                     </td>
                     <td className="py-1.5 px-3 text-right font-mono font-semibold text-slate-900">
                       {row.deSim.toFixed(3)}
@@ -547,6 +569,7 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
               </p>
             </div>
             <select
+              aria-label="Select electrification load archetype"
               value={loadArchetype}
               onChange={(e) => setLoadArchetype(e.target.value as typeof loadArchetype)}
               className="text-xs border border-slate-300 rounded px-2 py-1 bg-white"

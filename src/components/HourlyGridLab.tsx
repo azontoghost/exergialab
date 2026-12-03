@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import {
   Area,
   AreaChart,
@@ -55,6 +55,7 @@ export function HourlyGridLab({
   const [loadAdder, setLoadAdder] = useState<LoadAdderType>('ai_datacenter');
   const [addedPeakMw, setAddedPeakMw] = useState(250);
   const [showPhysics, setShowPhysics] = useState(false);
+  const loadCapacityId = useId();
 
   const sortedCountries = useMemo(
     () => [...countries].sort((a, b) => a.name.localeCompare(b.name)),
@@ -109,11 +110,16 @@ export function HourlyGridLab({
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-md self-start lg:self-auto">
+        <div
+          role="group"
+          aria-label="Seasonal ERA5 weather profile"
+          className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-md self-start lg:self-auto"
+        >
           {SEASON_OPTIONS.map((opt) => (
             <button
               key={opt.id}
               type="button"
+              aria-pressed={season === opt.id}
               onClick={() => setSeason(opt.id)}
               className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 season === opt.id
@@ -130,7 +136,10 @@ export function HourlyGridLab({
       {/* Main Split Console */}
       <div className="grid grid-cols-1 xl:grid-cols-[330px_1fr] gap-6 items-start">
         {/* Left Physics & Load Control Rail */}
-        <aside className="bg-white border border-slate-200 rounded-lg p-5 space-y-5">
+        <aside
+          aria-label="Grid and ERA5 physics parameters"
+          className="bg-white border border-slate-200 rounded-lg p-5 space-y-5 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto"
+        >
           {/* Bidding Zone / Country Selector */}
           <div className="space-y-1.5">
             <label htmlFor="hourly-country-select" className="block text-xs font-semibold text-slate-900">
@@ -155,11 +164,12 @@ export function HourlyGridLab({
             <h2 className="text-xs font-semibold text-slate-900">
               Incremental Electrification Load Test
             </h2>
-            <div className="space-y-1.5">
+            <div role="group" aria-label="Electrification load profile" className="space-y-1.5">
               {LOAD_ADDERS.map((la) => (
                 <button
                   key={la.id}
                   type="button"
+                  aria-pressed={loadAdder === la.id}
                   onClick={() => setLoadAdder(la.id)}
                   className={`w-full text-left px-3 py-2 rounded-md border text-xs transition-colors cursor-pointer ${
                     loadAdder === la.id
@@ -168,22 +178,26 @@ export function HourlyGridLab({
                   }`}
                 >
                   <div className="font-semibold">{la.label}</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{la.desc}</div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">{la.desc}</div>
                 </button>
               ))}
             </div>
 
-            <div className="pt-2 space-y-1.5">
+            <div className="pt-2 space-y-1">
               <div className="flex justify-between text-xs">
-                <span className="text-slate-600">New Load Capacity</span>
+                <label htmlFor={loadCapacityId} className="text-slate-700 cursor-pointer">
+                  New Load Capacity
+                </label>
                 <span className="font-mono tabular-nums font-medium text-slate-900">{addedPeakMw} MW</span>
               </div>
               <input
+                id={loadCapacityId}
                 type="range"
                 min={50}
                 max={1000}
                 step={25}
                 value={addedPeakMw}
+                aria-valuetext={`${addedPeakMw} megawatts`}
                 onChange={(e) => setAddedPeakMw(parseInt(e.target.value, 10))}
                 className="w-full sci-slider"
               />
@@ -295,6 +309,8 @@ export function HourlyGridLab({
           <div className="pt-3 border-t border-slate-100">
             <button
               type="button"
+              aria-expanded={showPhysics}
+              aria-controls="era5-equations-panel"
               onClick={() => setShowPhysics((s) => !s)}
               className="w-full py-2 px-3 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors cursor-pointer"
             >
@@ -306,7 +322,11 @@ export function HourlyGridLab({
         {/* Right Charts Stage */}
         <div className="space-y-6 min-w-0">
           {showPhysics && (
-            <section className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800">
+            <section
+              id="era5-equations-panel"
+              aria-label="ERA5 renewable physics equations"
+              className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
                 <div className="text-slate-200 font-semibold">
                   Copernicus ERA5 Renewable Physics &amp; Marginal Distortion Formulation
@@ -352,39 +372,39 @@ export function HourlyGridLab({
           <section className="bg-white border border-slate-200 rounded-lg p-5">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="space-y-1">
-                <div className="text-xs text-slate-500 font-medium">Marginal Carbon Footprint</div>
+                <div className="text-xs text-slate-600 font-medium">Marginal Carbon Footprint</div>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-2xl font-bold font-mono tabular-nums text-slate-950">
                     {sim.addedLoadMarginalTonnesCo2.toFixed(1)}
                   </span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500">
                     <MathFormula tex="\mathrm{tCO_2\,day^{-1}}" />
                   </span>
                 </div>
-                <div className="text-xs font-mono text-slate-500">
+                <div className="text-xs font-mono text-slate-600">
                   Mean <MathFormula tex="\mathrm{MEF}" /> {sim.avgMefGCo2Kwh.toFixed(0)}{' '}
                   <MathFormula tex="\mathrm{gCO_2\,kWh^{-1}}" />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs text-slate-500 font-medium">Legacy Annual-Avg Footprint</div>
+                <div className="text-xs text-slate-600 font-medium">Legacy Annual-Avg Footprint</div>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-2xl font-bold font-mono tabular-nums text-slate-700">
                     {sim.addedLoadAverageTonnesCo2.toFixed(1)}
                   </span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500">
                     <MathFormula tex="\mathrm{tCO_2\,day^{-1}}" />
                   </span>
                 </div>
-                <div className="text-xs font-mono text-slate-500">
+                <div className="text-xs font-mono text-slate-600">
                   Mean <MathFormula tex="\mathrm{AEF}" /> {sim.avgAefGCo2Kwh.toFixed(0)}{' '}
                   <MathFormula tex="\mathrm{gCO_2\,kWh^{-1}}" />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs text-slate-500 font-medium">Average-Factor Distortion Error</div>
+                <div className="text-xs text-slate-600 font-medium">Average-Factor Distortion Error</div>
                 <div className="flex items-baseline gap-1.5">
                   <span
                     className={`text-2xl font-bold font-mono tabular-nums ${
@@ -394,9 +414,9 @@ export function HourlyGridLab({
                     {sim.distortionPct >= 0 ? '+' : ''}
                     {sim.distortionPct.toFixed(1)}
                   </span>
-                  <span className="text-xs font-mono text-slate-400">%</span>
+                  <span className="text-xs font-mono text-slate-500">%</span>
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-600">
                   {sim.distortionPct >= 0
                     ? 'Annual average understates true emissions'
                     : 'Flexible load beats grid average'}
@@ -404,14 +424,14 @@ export function HourlyGridLab({
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs text-slate-500 font-medium">ERA5 Dunkelflaute Exposure</div>
+                <div className="text-xs text-slate-600 font-medium">ERA5 Dunkelflaute Exposure</div>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-2xl font-bold font-mono tabular-nums text-slate-950">
                     {sim.dunkelflauteHours}
                   </span>
-                  <span className="text-xs font-mono text-slate-400">hrs / 24h</span>
+                  <span className="text-xs font-mono text-slate-500">hrs / 24h</span>
                 </div>
-                <div className="text-xs font-mono text-slate-500">
+                <div className="text-xs font-mono text-slate-600">
                   <MathFormula tex={`\\mathrm{CF}_{\\mathrm{wind}}=${(sim.meanCfWind * 100).toFixed(1)}\\%`} /> ·{' '}
                   <MathFormula tex={`\\mathrm{CF}_{\\mathrm{solar}}=${(sim.meanCfSolar * 100).toFixed(1)}\\%`} />
                 </div>
@@ -597,18 +617,23 @@ function PhysicsSlider({
   display: string;
   onChange: (v: number) => void;
 }) {
+  const sliderId = useId();
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-xs">
-        <span className="text-slate-600">{label}</span>
+      <div className="flex justify-between text-xs gap-2">
+        <label htmlFor={sliderId} className="text-slate-700 cursor-pointer">
+          {label}
+        </label>
         <span className="font-mono tabular-nums font-medium text-slate-900">{display}</span>
       </div>
       <input
+        id={sliderId}
         type="range"
         min={min}
         max={max}
         step={step}
         value={value}
+        aria-valuetext={display}
         onChange={(e) => onChange(parseFloat(e.target.value))}
         className="w-full sci-slider"
       />

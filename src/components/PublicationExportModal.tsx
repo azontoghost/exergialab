@@ -24,6 +24,7 @@ import {
   downloadSvgString,
   renderSvgToPng300DpiBlob,
 } from '../engine/publicationExport';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type {
   ComputedCountryResult,
   ModelParameters,
@@ -64,6 +65,7 @@ export function PublicationExportModal({
   const [copiedLatex, setCopiedLatex] = useState(false);
   const [isExportingPng, setIsExportingPng] = useState(false);
   const [isBundlingZip, setIsBundlingZip] = useState(false);
+  const dialogRef = useAccessibleModal(isOpen, onClose);
 
   const preset = useMemo(
     () => ACADEMIC_WIDTH_PRESETS.find((p) => p.id === presetId) ?? ACADEMIC_WIDTH_PRESETS[3],
@@ -222,8 +224,14 @@ export function PublicationExportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="pub-studio-title"
+      onClick={onClose}
     >
-      <div className="bg-white border border-slate-200 rounded-lg shadow-xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white border border-slate-200 rounded-lg shadow-xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden outline-none"
+      >
         {/* Top Modal Bar */}
         <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4 bg-white">
           <div className="space-y-0.5">
@@ -258,13 +266,18 @@ export function PublicationExportModal({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            <div
+              role="group"
+              aria-label="Academic journal column width presets"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
+            >
               {ACADEMIC_WIDTH_PRESETS.map((p) => {
                 const isActive = p.id === preset.id;
                 return (
                   <button
                     key={p.id}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setPresetId(p.id)}
                     className={`text-left px-3 py-2 rounded-md border transition-colors cursor-pointer ${
                       isActive
@@ -273,7 +286,7 @@ export function PublicationExportModal({
                     }`}
                   >
                     <div className="text-xs font-semibold truncate">{p.journal}</div>
-                    <div className="text-[11px] font-mono tabular-nums text-slate-500 mt-0.5">
+                    <div className="text-[11px] font-mono tabular-nums text-slate-600 mt-0.5">
                       {p.widthMm} mm · {p.px300Dpi} px
                     </div>
                   </button>
@@ -284,13 +297,18 @@ export function PublicationExportModal({
 
           {/* Row 2: Active Figure Selector Tabs + Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-md">
+            <div
+              role="group"
+              aria-label="Select publication figure"
+              className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-md"
+            >
               {figures.map((f) => {
                 const isSelected = f.id === activeFig.id;
                 return (
                   <button
                     key={f.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setActiveFigId(f.id)}
                     className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
                       isSelected

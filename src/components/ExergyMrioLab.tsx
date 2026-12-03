@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import {
   Bar,
   BarChart,
@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useTheme } from '../context/ThemeContext';
 import { computeDynamicEroi, computeExergyMrio } from '../engine/mathEngine';
 import type { ConservationAuditResult, ModelParameters } from '../types/energy';
 import { MathFormula, toSciTex } from './MathFormula';
@@ -22,6 +23,8 @@ interface ExergyMrioLabProps {
 }
 
 export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabProps) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [useExergyWeighting, setUseExergyWeighting] = useState(true);
   const [solarCf, setSolarCf] = useState(0.21);
   const [windCf, setWindCf] = useState(0.36);
@@ -71,9 +74,14 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
         </div>
 
         {/* Accounting Basis Segmented Switch */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-md self-start lg:self-auto">
+        <div
+          role="group"
+          aria-label="Thermodynamic accounting basis"
+          className="flex items-center gap-1 bg-slate-100 p-1 rounded-md self-start lg:self-auto"
+        >
           <button
             type="button"
+            aria-pressed={useExergyWeighting}
             onClick={() => setUseExergyWeighting(true)}
             className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               useExergyWeighting
@@ -85,6 +93,7 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
           </button>
           <button
             type="button"
+            aria-pressed={!useExergyWeighting}
             onClick={() => setUseExergyWeighting(false)}
             className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               !useExergyWeighting
@@ -176,7 +185,10 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
       {/* Main Split: Left Thermodynamic Controls + Right Bilateral MRIO & EROI */}
       <div className="grid grid-cols-1 xl:grid-cols-[330px_1fr] gap-6 items-start">
         {/* Left Thermodynamic & Capex Control Column */}
-        <aside className="bg-white border border-slate-200 rounded-lg p-5 space-y-5">
+        <aside
+          aria-label="Thermodynamic and EROI parameters"
+          className="bg-white border border-slate-200 rounded-lg p-5 space-y-5 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto"
+        >
           <div>
             <h2 className="text-sm font-semibold text-slate-950">
               Carnot Exergy Quality Factors (<MathFormula tex="\varphi_f" />)
@@ -324,6 +336,8 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
           <div className="pt-3 border-t border-slate-100">
             <button
               type="button"
+              aria-expanded={showEquations}
+              aria-controls="mrio-equations-panel"
               onClick={() => setShowEquations((s) => !s)}
               className="w-full py-2 px-3 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors cursor-pointer"
             >
@@ -335,7 +349,11 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
         {/* Right Visualization Stage */}
         <div className="space-y-6 min-w-0">
           {showEquations && (
-            <section className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800">
+            <section
+              id="mrio-equations-panel"
+              aria-label="Carnot Exergy MRIO and EROI equations"
+              className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
                 <div className="text-slate-200 font-semibold">
                   Carnot Exergy MRIO &amp; Dynamic System-Level EROI Formulation
@@ -416,19 +434,31 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
                           const intensity = isDiag
                             ? Math.min(1, val / maxBilateralDiag)
                             : Math.min(1, val / maxBilateralOffDiag);
-                          const bgColor = isDiag
-                            ? `rgba(15, 23, 42, ${0.12 + intensity * 0.28})`
-                            : `rgba(29, 78, 216, ${0.06 + intensity * 0.72})`;
-                          const textColor = !isDiag && intensity > 0.55 ? '#ffffff' : '#0f172a';
+                          const bgColor = isDark
+                            ? isDiag
+                              ? `rgba(148, 163, 184, ${0.18 + intensity * 0.28})`
+                              : `rgba(59, 130, 246, ${0.14 + intensity * 0.64})`
+                            : isDiag
+                              ? `rgba(15, 23, 42, ${0.1 + intensity * 0.24})`
+                              : `rgba(29, 78, 216, ${0.07 + intensity * 0.72})`;
+                          const textColor = isDark
+                            ? '#f8fafc'
+                            : !isDiag && intensity > 0.48
+                              ? '#ffffff'
+                              : '#0f172a';
                           const isHovered = hoveredCell?.r === r && hoveredCell?.s === s;
                           return (
                             <td
                               key={`${r}-${s}`}
+                              tabIndex={0}
+                              aria-label={`Flow from ${mrio.regions[r]} to ${mrio.regions[s]}: ${val.toFixed(2)} exajoules (${isDiag ? 'domestic supply chain' : 'cross-border embodied flow'})`}
                               onMouseEnter={() => setHoveredCell({ r, s })}
                               onMouseLeave={() => setHoveredCell(null)}
+                              onFocus={() => setHoveredCell({ r, s })}
+                              onBlur={() => setHoveredCell(null)}
                               style={{ backgroundColor: bgColor, color: textColor }}
                               className={`text-center py-2 px-1.5 rounded-xs cursor-crosshair transition-transform ${
-                                isHovered ? 'ring-2 ring-slate-900' : ''
+                                isHovered ? 'ring-2 ring-slate-900 dark:ring-sky-300' : ''
                               }`}
                             >
                               {val.toFixed(1)}
@@ -591,7 +621,7 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
                     <tr key={row.id} className="hover:bg-slate-50">
                       <td className="py-2 pr-3 font-sans font-medium text-slate-900">
                         {row.name}
-                        <span className="text-slate-400 font-normal ml-2">· {row.category}</span>
+                        <span className="text-slate-500 font-normal ml-2">· {row.category}</span>
                       </td>
                       <td className="py-2 px-3 text-right text-slate-700">{(row.capacityFactor * 100).toFixed(0)}%</td>
                       <td className="py-2 px-3 text-right text-slate-700">{(row.embodiedCapexExergyRatio * 100).toFixed(2)}%</td>
@@ -627,18 +657,23 @@ function ParamSlider({
   display: string;
   onChange: (v: number) => void;
 }) {
+  const sliderId = useId();
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-slate-600">{label}</span>
+    <div className="space-y-1">
+      <div className="flex items-center justify-between text-xs gap-2">
+        <label htmlFor={sliderId} className="text-slate-700 cursor-pointer">
+          {label}
+        </label>
         <span className="font-mono tabular-nums font-medium text-slate-900">{display}</span>
       </div>
       <input
+        id={sliderId}
         type="range"
         min={min}
         max={max}
         step={step}
         value={value}
+        aria-valuetext={display}
         onChange={(e) => onChange(parseFloat(e.target.value))}
         className="w-full sci-slider"
       />
