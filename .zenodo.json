@@ -1,0 +1,36 @@
+{
+  "title": "ExergiaLab: Polyglot Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch, and Safe-Just Sustainability Framework (v1.1.1-code)",
+  "upload_type": "software",
+  "license": "MIT",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Sarkodie, Samuel Asumadu",
+      "affiliation": "Independent Researcher",
+      "orcid": "0000-0001-5035-5983"
+    }
+  ],
+  "description": "<p><strong>ExergiaLab</strong> is an open, reproducible polyglot (Python, R, and Stata) computational framework, databank-as-code pipeline, and interactive simulation workbench spanning 217 ISO-3166-1 economies over 2000&ndash;2024 (<em>N</em> = 5,425 country-year observations; 151 sovereign-tier economies with population &ge; 1 million and &ge; 80% directly observed inputs).</p><p>Core components archived in this release include:</p><ul><li><strong>Dual-Era Energy Security &amp; Safe-Just Sustainability Indices (DE-ESI &amp; SJ-ESI):</strong> Non-compensatory geometric composite scores integrating fossil pipeline chokepoint risk, critical-mineral import concentration, regulator/survey SAIDI outage reliability, Earth-system boundary distance, energy poverty/affordability, and hourly marginal carbon-health externalities.</li><li><strong>Carnot-Weighted Exergy MRIO, Polar SDA &amp; EXIOBASE 3.9.5 Bridge:</strong> 41-region &times; 12-sector sparse-LU Exergy Multi-Regional Input&ndash;Output engine with exact Dietzenbacher&ndash;Los structural decomposition, copper ore-grade vs. 80% closed-loop mineral recycling EROI thresholds, and native 9,800-node EXIOBASE 3.9.5 sparse-LU cross-validation.</li><li><strong>Copernicus ERA5 Hourly Merit-Order Dispatch &amp; ENTSO-E Validation:</strong> 36-zone 2024 hourly weather-to-power dispatch (316,224 hourly fields) quantifying marginal vs. annual-average footprint distortions for 24/7 AI data centres, evening EV charging, and flexible green hydrogen, benchmarked against 79,056 observed hourly ENTSO-E / Energy-Charts telemetry records across nine European grids.</li><li><strong>Five-Channel Bayesian GMRF Energy Balance Assimilation:</strong> Joint sparse-arrowhead Cholesky MCMC harmonizing Energy Institute/OWID, World Bank/IEA, Ember electricity-implied, GCP CO<sub>2</sub>-biomass, and satellite nightlight/flaring priors with 95% credible intervals.</li><li><strong>Cross-Language Econometric &amp; Verification Suite:</strong> Reproducible two-way fixed effects, Pesaran CD diagnostics, Driscoll&ndash;Kraay standard errors, Blundell&ndash;Bond System-GMM, Cross-Sectionally Augmented ARDL (<code>ardlflex</code>), Bartik shift-share 2SLS instrumental variables, 2022 shock event studies, Sun&ndash;Abraham staggered Difference-in-Differences, distributable Stata package (<code>esibank.ado</code>), automated <code>pytest</code> and R <code>testthat</code> suites, and an interactive React/TypeScript workbench.</li></ul>",
+  "keywords": [
+    "energy security",
+    "exergy MRIO",
+    "EROI",
+    "critical minerals",
+    "hourly marginal emissions",
+    "ERA5",
+    "energy justice",
+    "Bayesian energy balances",
+    "causal econometrics",
+    "Bartik IV",
+    "Stata",
+    "R",
+    "Python"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/azontoghost/exergialab",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
