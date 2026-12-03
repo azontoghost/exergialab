@@ -13,14 +13,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: npm
+          node-version: "22"
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --legacy-peer-deps
 
       - name: TypeScript typecheck
         run: npm run lint
@@ -38,29 +37,35 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: npm
+          node-version: "22"
 
       - name: Install dependencies & Playwright Chromium
         run: |
-          npm ci
-          npm install --no-save @playwright/test @axe-core/playwright
+          npm install --legacy-peer-deps
+          npm install --no-save --legacy-peer-deps @playwright/test @axe-core/playwright
           npx playwright install --with-deps chromium
 
       - name: Run Playwright + axe-core WCAG 2.2 AA & API suite
         run: |
           npm run build
-          NODE_ENV=production node --import tsx server.ts &
+          NODE_ENV=production npx tsx server.ts &
           SERVER_PID=$!
+          READY=0
           for i in $(seq 1 30); do
             if curl -sf http://localhost:3000/api/v1/metadata > /dev/null; then
+              READY=1
               break
             fi
             sleep 1
           done
+          if [ "$READY" -ne 1 ]; then
+            echo "ExergiaLab server did not become ready on port 3000"
+            kill $SERVER_PID || true
+            exit 1
+          fi
           npx playwright test tests/a11y.spec.ts
           STATUS=$?
           kill $SERVER_PID || true
