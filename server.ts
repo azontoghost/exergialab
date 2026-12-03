@@ -389,7 +389,187 @@ async function startServer() {
     app.use(express.static(path.resolve(ROOT_DIR, 'dist'), { index: false }));
   }
 
-  const serveHtml = async (req: express.Request, res: express.Response, countryIso?: string, injectBaseHref = false) => {
+  const safeJsonLd = (payload: unknown): string =>
+    JSON.stringify(payload)
+      .replace(/</g, '\\u003c')
+      .replace(/>/g, '\\u003e')
+      .replace(/&/g, '\\u0026');
+
+  const buildCountryStructuredData = (
+    row: LiveEconomyRow,
+    deRank: number,
+    sjRank: number,
+    total: number,
+    origin: string,
+    canonical: string,
+    scenarioLabel: string,
+    desc: string
+  ) => {
+    const regionUrl = `${origin}/?tab=indices&region=${encodeURIComponent(row.region_group)}`;
+    const indicesUrl = `${origin}/?tab=indices`;
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${canonical}#breadcrumb`,
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'ExergiaLab',
+              item: `${origin}/`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Global Energy Indices',
+              item: indicesUrl,
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: row.region_group,
+              item: regionUrl,
+            },
+            {
+              '@type': 'ListItem',
+              position: 4,
+              name: `${row.country_name} (${row.iso3_code})`,
+              item: canonical,
+            },
+          ],
+        },
+        {
+          '@type': 'Dataset',
+          '@id': `${canonical}#dataset`,
+          name: `${row.country_name} (${row.iso3_code}) Dual-Era Energy Security (DE-ESI) & Safe-Just Sustainability (SJ-ESI) Profile`,
+          alternateName: `${row.iso3_code} Energy Security & Sustainability Index (${scenarioLabel})`,
+          description: desc,
+          url: canonical,
+          identifier: 'https://doi.org/10.5281/zenodo.24768655',
+          version: 'v1.1.2',
+          license: 'https://creativecommons.org/licenses/by/4.0/',
+          isAccessibleForFree: true,
+          creator: {
+            '@type': 'Person',
+            name: 'Samuel Asumadu Sarkodie',
+            sameAs: 'https://orcid.org/0000-0001-5035-5983',
+          },
+          spatialCoverage: {
+            '@type': 'Place',
+            name: row.country_name,
+            identifier: row.iso3_code,
+          },
+          temporalCoverage: '2000/2025',
+          keywords: [
+            row.country_name,
+            row.iso3_code,
+            row.region_group,
+            'DE-ESI',
+            'SJ-ESI',
+            'Dual-Era Energy Security Index',
+            'Safe and Just Energy Sustainability Index',
+            'Carnot Exergy MRIO',
+            'Bayesian TPES',
+          ],
+          variableMeasured: [
+            {
+              '@type': 'PropertyValue',
+              name: 'Dual-Era Energy Security Index (DE-ESI)',
+              value: Number(row.de_esi.toFixed(4)),
+              minValue: 0,
+              maxValue: 1,
+              description: `Global rank #${deRank} of ${total} territories`,
+            },
+            {
+              '@type': 'PropertyValue',
+              name: 'Safe & Just Energy Sustainability Index (SJ-ESI)',
+              value: Number(row.sj_esi.toFixed(4)),
+              minValue: 0,
+              maxValue: 1,
+              description: `Global rank #${sjRank} of ${total} territories`,
+            },
+            {
+              '@type': 'PropertyValue',
+              name: 'Fossil Supply Security Pillar (S_fossil)',
+              value: Number(row.s_fossil.toFixed(4)),
+              minValue: 0,
+              maxValue: 1,
+            },
+            {
+              '@type': 'PropertyValue',
+              name: 'Critical Mineral Security Pillar (S_mineral)',
+              value: Number(row.s_mineral.toFixed(4)),
+              minValue: 0,
+              maxValue: 1,
+            },
+            {
+              '@type': 'PropertyValue',
+              name: 'Grid Flexibility & SAIDI Pillar (S_flex)',
+              value: Number(row.s_flex.toFixed(4)),
+              minValue: 0,
+              maxValue: 1,
+            },
+            {
+              '@type': 'PropertyValue',
+              name: 'Planetary Boundary Safe Pillar (E_safe)',
+              value: Number(row.e_safe.toFixed(4)),
+              minValue: 0,
+              maxValue: 1,
+            },
+            {
+              '@type': 'PropertyValue',
+              name: 'Energy Justice & Access Pillar (J_just)',
+              value: Number(row.j_just.toFixed(4)),
+              minValue: 0,
+              maxValue: 1,
+            },
+            {
+              '@type': 'PropertyValue',
+              name: 'True-Cost Efficiency Pillar (T_tca)',
+              value: Number(row.t_tca.toFixed(4)),
+              minValue: 0,
+              maxValue: 1,
+            },
+            {
+              '@type': 'PropertyValue',
+              name: 'Bayesian Harmonized TPES',
+              value: Number(row.bayesian_post_ej.toFixed(3)),
+              unitText: 'EJ',
+              description: `95% credible interval: ${row.bayesian_ci95_low_ej.toFixed(2)}–${row.bayesian_ci95_high_ej.toFixed(2)} EJ (±${row.rel_uncertainty_pct.toFixed(1)}%)`,
+            },
+          ],
+        },
+        {
+          '@type': 'WebPage',
+          '@id': `${canonical}#webpage`,
+          url: canonical,
+          name: `${row.country_name} (${row.iso3_code}) Energy Security & Sustainability — ExergiaLab`,
+          description: desc,
+          isPartOf: {
+            '@type': 'WebSite',
+            name: 'ExergiaLab',
+            url: `${origin}/`,
+          },
+          breadcrumb: {
+            '@id': `${canonical}#breadcrumb`,
+          },
+          mainEntity: {
+            '@id': `${canonical}#dataset`,
+          },
+        },
+      ],
+    };
+  };
+
+  const serveHtml = async (
+    req: express.Request,
+    res: express.Response,
+    countryIso?: string,
+    injectBaseHref = false,
+    isEmbed = false
+  ) => {
     try {
       const templatePath = IS_PROD
         ? path.resolve(ROOT_DIR, 'dist', 'index.html')
@@ -407,36 +587,100 @@ async function startServer() {
           const origin = getBaseOrigin(req);
           const scenarioRaw = typeof req.query.scenario === 'string' ? req.query.scenario : 'baseline';
           const scenario = scenarioRaw in SCENARIO_LABELS ? scenarioRaw : 'baseline';
+          const scenarioLabel = SCENARIO_LABELS[scenario];
           const vsRaw = typeof req.query.vs === 'string' && ISO_REGEX.test(req.query.vs) ? req.query.vs.toUpperCase() : '';
+          const vsRow = vsRaw ? idx.byIso.get(vsRaw) : undefined;
           const rankDe = idx.deRankByIso.get(row.iso3_code.toUpperCase()) ?? 1;
           const rankSj = idx.sjRankByIso.get(row.iso3_code.toUpperCase()) ?? 1;
 
-          const title = `${row.country_name} (${row.iso3_code}) Energy Security & Sustainability — ExergiaLab`;
-          const desc = `${row.country_name}: DE-ESI ${row.de_esi.toFixed(3)} (Rank #${rankDe}/${idx.bundle.economies.length}), SJ-ESI ${row.sj_esi.toFixed(3)} (Rank #${rankSj}), Bayesian TPES ${row.bayesian_post_ej.toFixed(2)} EJ (±${row.rel_uncertainty_pct.toFixed(1)}%).`;
+          const title = vsRow
+            ? `${row.country_name} vs ${vsRow.country_name} Energy Security (DE-ESI & SJ-ESI) — ExergiaLab`
+            : `${row.country_name} (${row.iso3_code}) Energy Security & Sustainability — ExergiaLab`;
+          const desc = vsRow
+            ? `Compare ${row.country_name} (DE-ESI ${row.de_esi.toFixed(3)}, SJ-ESI ${row.sj_esi.toFixed(3)}) vs ${vsRow.country_name} (DE-ESI ${vsRow.de_esi.toFixed(3)}, SJ-ESI ${vsRow.sj_esi.toFixed(3)}) under ${scenarioLabel}.`
+            : `${row.country_name} (${row.iso3_code}): DE-ESI ${row.de_esi.toFixed(3)} (#${rankDe}/${idx.bundle.economies.length}), SJ-ESI ${row.sj_esi.toFixed(3)} (#${rankSj}), Bayesian TPES ${row.bayesian_post_ej.toFixed(2)} EJ (±${row.rel_uncertainty_pct.toFixed(1)}%).`;
+          const keywords = [
+            row.country_name,
+            row.iso3_code,
+            row.region_group,
+            'DE-ESI',
+            'SJ-ESI',
+            'energy security index',
+            'energy sustainability index',
+            'exergy MRIO',
+            'Bayesian TPES',
+            'ExergiaLab',
+          ].join(', ');
           const ogImage = `${origin}/og/${encodeURIComponent(row.iso3_code)}.svg?scenario=${encodeURIComponent(scenario)}${vsRaw ? `&vs=${encodeURIComponent(vsRaw)}` : ''}`;
-          const canonical = `${origin}/country/${encodeURIComponent(row.iso3_code)}?scenario=${encodeURIComponent(scenario)}`;
+          const ogImageAlt = vsRow
+            ? `ExergiaLab head-to-head energy security scorecard comparing ${row.country_name} and ${vsRow.country_name}`
+            : `ExergiaLab scorecard for ${row.country_name} (${row.iso3_code}) showing DE-ESI ${row.de_esi.toFixed(3)} and SJ-ESI ${row.sj_esi.toFixed(3)}`;
+          const canonicalQuery =
+            scenario !== 'baseline'
+              ? `?scenario=${encodeURIComponent(scenario)}${vsRow ? `&vs=${encodeURIComponent(vsRow.iso3_code)}` : ''}`
+              : vsRow
+                ? `?vs=${encodeURIComponent(vsRow.iso3_code)}`
+                : '';
+          const canonical = `${origin}/country/${encodeURIComponent(row.iso3_code)}${canonicalQuery}`;
+          const robotsContent = isEmbed ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+          const structuredData = buildCountryStructuredData(
+            row,
+            rankDe,
+            rankSj,
+            idx.bundle.economies.length,
+            origin,
+            canonical,
+            scenarioLabel,
+            desc
+          );
 
           const metaBlock = `
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(desc)}" />
+    <meta name="keywords" content="${escapeHtml(keywords)}" />
+    <meta name="robots" content="${robotsContent}" />
+    <meta name="author" content="Samuel Asumadu Sarkodie" />
+    <meta name="citation_title" content="${escapeHtml(title)}" />
+    <meta name="citation_author" content="Sarkodie, Samuel Asumadu" />
+    <meta name="citation_doi" content="10.5281/zenodo.24768655" />
+    <meta name="DC.title" content="${escapeHtml(title)}" />
+    <meta name="DC.identifier" content="https://doi.org/10.5281/zenodo.24768655" />
     <link rel="canonical" href="${escapeHtml(canonical)}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ExergiaLab" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(desc)}" />
     <meta property="og:url" content="${escapeHtml(canonical)}" />
     <meta property="og:image" content="${escapeHtml(ogImage)}" />
+    <meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(desc)}" />
-    <meta name="twitter:image" content="${escapeHtml(ogImage)}" />`;
+    <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
+    <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}" />
+    <script id="exergialab-country-jsonld" type="application/ld+json">${safeJsonLd(structuredData)}</script>`;
 
           html = html
             .replace(/<title>[\s\S]*?<\/title>/i, '')
             .replace(/<meta\s+name="description"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+name="keywords"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+name="robots"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+name="author"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+name="citation_doi"[\s\S]*?\/>/i, '')
+            .replace(/<link\s+rel="canonical"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+property="og:type"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+property="og:site_name"[\s\S]*?\/>/i, '')
             .replace(/<meta\s+property="og:title"[\s\S]*?\/>/i, '')
             .replace(/<meta\s+property="og:description"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+property="og:url"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+property="og:image[^"]*"[\s\S]*?\/>/gi, '')
             .replace(/<meta\s+name="twitter:card"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+name="twitter:title"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/i, '')
+            .replace(/<meta\s+name="twitter:image[^"]*"[\s\S]*?\/>/gi, '')
             .replace('</head>', `${metaBlock}\n  </head>`);
         }
       }
@@ -452,6 +696,27 @@ async function startServer() {
       res.status(500).send('Internal server error');
     }
   };
+
+  // Dynamic XML Sitemap exposing all 250 country energy index pages for search crawlers
+  app.get('/sitemap.xml', (req, res) => {
+    const idx = loadLiveDataIndex();
+    if (!idx) {
+      res.status(503).send('Databank unavailable');
+      return;
+    }
+    const origin = getBaseOrigin(req);
+    const urls = [
+      `  <url><loc>${escapeHtml(origin)}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+      ...idx.bundle.economies.map(
+        (e) =>
+          `  <url><loc>${escapeHtml(`${origin}/country/${encodeURIComponent(e.iso3_code)}`)}</loc><changefreq>monthly</changefreq><priority>${e.is_sovereign_tier === 1 ? '0.8' : '0.6'}</priority></url>`
+      ),
+    ];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`;
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(xml);
+  });
 
   app.get('/favicon.ico', (_req, res) => {
     const baseDir = path.resolve(ROOT_DIR, IS_PROD ? 'dist' : 'public');
@@ -473,11 +738,11 @@ async function startServer() {
   });
 
   app.get('/country/:iso', (req, res) => {
-    void serveHtml(req, res, req.params.iso, true);
+    void serveHtml(req, res, req.params.iso, true, false);
   });
 
   app.get('/embed/scorecard/:iso', (req, res) => {
-    void serveHtml(req, res, req.params.iso, true);
+    void serveHtml(req, res, req.params.iso, true, true);
   });
 
   app.use((req, res, next) => {

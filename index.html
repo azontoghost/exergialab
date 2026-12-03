@@ -9,9 +9,13 @@
     <link rel="shortcut icon" href="./favicon.ico?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2" />
     <link rel="manifest" href="./site.webmanifest" />
-    <meta name="theme-color" content="#1b4b8a" />
+    <meta name="theme-color" content="#0f0f0f" />
     <title>ExergiaLab — Global Energy Security, Exergy MRIO & Sustainability Workbench</title>
     <meta name="description" content="Interactive scientific modeling workbench and polyglot (Python, R, Stata) databank generator for DE-ESI, Exergy-Weighted MRIO & Dynamic EROI, Hourly ERA5 Marginal Footprints, SJ-ESI, and Bayesian Balance Harmonization." />
+    <meta name="keywords" content="ExergiaLab, DE-ESI, SJ-ESI, Dual-Era Energy Security Index, Safe and Just Energy Sustainability Index, Carnot Exergy MRIO, Hourly ERA5 Dispatch, Bayesian TPES, energy economics" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Samuel Asumadu Sarkodie" />
+    <meta name="citation_doi" content="10.5281/zenodo.24768655" />
     <meta property="og:title" content="ExergiaLab — Global Energy Security, Exergy MRIO & Sustainability Workbench" />
     <meta property="og:description" content="Interactive scientific modeling workbench and polyglot (Python, R, Stata) databank generator for DE-ESI, Exergy-Weighted MRIO & Dynamic EROI, Hourly ERA5 Marginal Footprints, SJ-ESI, and Bayesian Balance Harmonization." />
     <meta property="og:type" content="website" />
@@ -22,17 +26,38 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "ExergiaLab",
-        "applicationCategory": "ScientificApplication",
-        "operatingSystem": "All",
-        "description": "Open-access global energy security (DE-ESI), Carnot Exergy MRIO, hourly ERA5 marginal dispatch, safe & just sustainability (SJ-ESI), and Bayesian energy balance harmonization workbench across 250 ISO-3166 territories.",
-        "identifier": "https://doi.org/10.5281/zenodo.24768655",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "ExergiaLab",
+            "applicationCategory": "ScientificApplication",
+            "operatingSystem": "All",
+            "description": "Open-access global energy security (DE-ESI), Carnot Exergy MRIO, hourly ERA5 marginal dispatch, safe & just sustainability (SJ-ESI), and Bayesian energy balance harmonization workbench across 250 ISO-3166 territories.",
+            "identifier": "https://doi.org/10.5281/zenodo.24768655",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "ExergiaLab",
+                "item": "https://azontoghost.github.io/exergialab/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Global Energy Indices",
+                "item": "https://azontoghost.github.io/exergialab/?tab=indices"
+              }
+            ]
+          }
+        ]
       }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,16 +67,14 @@
       (function () {
         try {
           var saved = localStorage.getItem('exergialab-theme');
-          var theme =
-            saved === 'dark' || saved === 'light'
-              ? saved
-              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
           document.documentElement.classList.toggle('dark', theme === 'dark');
           document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f0f0f' : '#e8e3dc');
         } catch (_e) {
-          // Ignore storage access restrictions
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
         }
       })();
     </script>
@@ -85,7 +108,7 @@
       })();
     </script>
   </head>
-  <body class="bg-[var(--bg-canvas)] text-[var(--ink-primary)] antialiased selection:bg-[#DBEAFE] selection:text-[#1E3A8A] dark:selection:bg-[#1E3A8A]/60 dark:selection:text-[#E2E8F0]">
+  <body class="bg-[var(--bg-canvas)] text-[var(--ink-primary)] antialiased selection:bg-[#dc2626]/20 selection:text-[#991b1b] dark:selection:bg-[#dc2626]/40 dark:selection:text-[#fef2f2]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

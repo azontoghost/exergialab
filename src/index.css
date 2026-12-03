@@ -8,28 +8,48 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* ==========================================================================
+   LIGHT THEME (EDITORIAL CREAM — Morning Newspaper Broadsheet)
+   Warm sandy cream canvas (#e8e3dc), archival cream paper (#f4f0e8),
+   high-contrast charcoal ink (#18181b), and high-fidelity editorial red (#b91c1c)
+   ========================================================================== */
 :root {
-  --bg-canvas: #f7f6f2;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f1efe9;
-  --border-hairline: rgba(15, 23, 42, 0.085);
-  --ink-primary: #0b1220;
-  --ink-secondary: #334155;
-  --ink-muted: #64748b;
-  --accent-sapphire: #1b4b8a;
-  --accent-gold: #b08d57;
+  --bg-canvas: #e8e3dc;
+  --bg-surface: #f4f0e8;
+  --bg-surface-elevated: #faf7f2;
+  --bg-subtle: #dfd9cf;
+  --border-hairline: rgba(24, 24, 27, 0.16);
+  --border-strong: rgba(24, 24, 27, 0.28);
+  --ink-primary: #18181b;
+  --ink-secondary: #2e2b28;
+  --ink-muted: #57534e;
+  --accent-red: #b91c1c;
+  --accent-red-hover: #991b1b;
+  --accent-red-text: #b91c1c;
+  --accent-red-soft: rgba(185, 28, 28, 0.09);
+  --accent-red-border: rgba(185, 28, 28, 0.30);
 }
 
+/* ==========================================================================
+   DARK THEME (DEFAULT — Sophisticated Charcoal Slate)
+   Deep charcoal tones starting at #0f0f0f, elevated slate surfaces (#171719),
+   crisp luminous typography (#f5f5f5), and high-fidelity red accents (#dc2626 / #f87171)
+   ========================================================================== */
 :root.dark {
-  --bg-canvas: #080d18;
-  --bg-surface: #131d31;
-  --bg-subtle: #0e1627;
-  --border-hairline: rgba(148, 163, 184, 0.22);
-  --ink-primary: #f8fafc;
-  --ink-secondary: #dce4f0;
-  --ink-muted: #b4c4da;
-  --accent-sapphire: #7cc0ff;
-  --accent-gold: #e6c687;
+  --bg-canvas: #0f0f0f;
+  --bg-surface: #171719;
+  --bg-surface-elevated: #202024;
+  --bg-subtle: #131315;
+  --border-hairline: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --ink-primary: #f5f5f5;
+  --ink-secondary: #d4d4d8;
+  --ink-muted: #a1a1aa;
+  --accent-red: #dc2626;
+  --accent-red-hover: #ef4444;
+  --accent-red-text: #f87171;
+  --accent-red-soft: rgba(220, 38, 38, 0.16);
+  --accent-red-border: rgba(248, 113, 113, 0.36);
 }
 
 @layer base {
@@ -43,16 +63,16 @@
     color: var(--ink-primary);
     background-color: var(--bg-canvas);
     background-image:
-      radial-gradient(960px 420px at 14% -8%, rgba(176, 141, 87, 0.08), transparent 65%),
-      radial-gradient(880px 420px at 88% -6%, rgba(27, 75, 138, 0.065), transparent 65%);
+      radial-gradient(1000px 440px at 14% -10%, rgba(185, 28, 28, 0.045), transparent 65%),
+      radial-gradient(920px 420px at 86% -8%, rgba(24, 24, 27, 0.04), transparent 65%);
     background-repeat: no-repeat;
     transition: background-color 220ms ease, color 220ms ease;
   }
 
   .dark body {
     background-image:
-      radial-gradient(960px 460px at 16% -8%, rgba(37, 99, 235, 0.18), transparent 68%),
-      radial-gradient(880px 420px at 86% -6%, rgba(212, 175, 106, 0.1), transparent 65%);
+      radial-gradient(980px 460px at 16% -10%, rgba(220, 38, 38, 0.12), transparent 66%),
+      radial-gradient(880px 420px at 86% -8%, rgba(255, 255, 255, 0.03), transparent 64%);
   }
 
   h1, h2, h3, h4 {
@@ -65,18 +85,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Editorial card depth and hairline border refinement */
-.rounded-lg.border {
+/* Editorial card depth & crisp newspaper rule refinement */
+.rounded-lg.border,
+.rounded-xl.border {
   box-shadow:
-    0 1px 2px rgba(11, 18, 32, 0.04),
-    0 8px 24px -16px rgba(11, 18, 32, 0.12);
+    0 1px 0 rgba(255, 255, 255, 0.55) inset,
+    0 2px 6px -2px rgba(24, 24, 27, 0.07);
   transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
 }
 
-.dark .rounded-lg.border:not(.publication-paper) {
+.dark .rounded-lg.border:not(.publication-paper),
+.dark .rounded-xl.border:not(.publication-paper) {
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.05) inset,
-    0 12px 32px -18px rgba(0, 0, 0, 0.72);
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 12px 32px -18px rgba(0, 0, 0, 0.78);
 }
 
 /* Precision scientific range slider with accessible touch & keyboard target */
@@ -91,12 +113,12 @@ input[type="range"].sci-slider {
 
 input[type="range"].sci-slider::-webkit-slider-runnable-track {
   height: 5px;
-  background: #cbd5e1;
+  background: #c8c0b4;
   border-radius: 3px;
 }
 
 .dark input[type="range"].sci-slider::-webkit-slider-runnable-track {
-  background: #324666;
+  background: #333338;
 }
 
 input[type="range"].sci-slider::-webkit-slider-thumb {
@@ -106,96 +128,96 @@ input[type="range"].sci-slider::-webkit-slider-thumb {
   height: 18px;
   margin-top: -6.5px;
   border-radius: 4px;
-  background: #1b4b8a;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(11, 18, 32, 0.32);
+  background: var(--accent-red);
+  border: 2px solid #faf7f2;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.35);
   cursor: pointer;
   transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
 }
 
 .dark input[type="range"].sci-slider::-webkit-slider-thumb {
-  background: #e6c687;
-  border-color: #0b1220;
+  background: #ef4444;
+  border-color: #0f0f0f;
 }
 
 input[type="range"].sci-slider::-webkit-slider-thumb:hover {
   transform: scale(1.1);
-  background: #b08d57;
+  background: var(--accent-red-hover);
 }
 
 .dark input[type="range"].sci-slider::-webkit-slider-thumb:hover {
-  background: #f3dba6;
+  background: #f87171;
 }
 
 input[type="range"].sci-slider:focus-visible::-webkit-slider-thumb {
-  outline: 2.5px solid #2563eb;
+  outline: 2.5px solid #b91c1c;
   outline-offset: 2px;
 }
 
 .dark input[type="range"].sci-slider:focus-visible::-webkit-slider-thumb {
-  outline: 2.5px solid #93c5fd;
+  outline: 2.5px solid #f87171;
   outline-offset: 2px;
 }
 
 input[type="range"].sci-slider::-moz-range-track {
   height: 5px;
-  background: #cbd5e1;
+  background: #c8c0b4;
   border-radius: 3px;
 }
 
 .dark input[type="range"].sci-slider::-moz-range-track {
-  background: #324666;
+  background: #333338;
 }
 
 input[type="range"].sci-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 4px;
-  background: #1b4b8a;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(11, 18, 32, 0.32);
+  background: var(--accent-red);
+  border: 2px solid #faf7f2;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.35);
   cursor: pointer;
 }
 
 .dark input[type="range"].sci-slider::-moz-range-thumb {
-  background: #e6c687;
-  border-color: #0b1220;
+  background: #ef4444;
+  border-color: #0f0f0f;
 }
 
 input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
-  outline: 2.5px solid #2563eb;
+  outline: 2.5px solid #b91c1c;
   outline-offset: 2px;
 }
 
-/* Subtle custom scrollbars for dense data tables & code views */
+/* Custom scrollbars matched to Editorial Cream & Charcoal Slate */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #efede6;
+  background: #dfd9cf;
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: #0d1422;
+  background: #141416;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #b5aca0;
   border-radius: 3px;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #2e405e;
+  background: #34343a;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #8c8377;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #465f87;
+  background: #52525b;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -207,13 +229,174 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
   scrollbar-width: none;
 }
 
-/* Keep journal paper previews strictly white regardless of active UI theme */
+/* Keep journal paper export previews strictly white regardless of active UI theme */
 .publication-paper {
   background-color: #ffffff !important;
-  color: #0f172a !important;
+  color: #18181b !important;
 }
 
-/* Semantic dark theme surface, text, border, and tint overrides (WCAG AA/AAA calibrated) */
+/* ==========================================================================
+   EDITORIAL CREAM LIGHT MODE SURFACE, INK & RED ACCENT HARMONIZATION
+   Converts generic white/cool-slate/cobalt surfaces into warm broadsheet paper
+   (#e8e3dc canvas, #f4f0e8 cards, #18181b charcoal typography, #b91c1c red)
+   ========================================================================== */
+:root:not(.dark) .bg-white:not(.publication-paper):not(.publication-paper *) {
+  background-color: var(--bg-surface);
+}
+
+:root:not(.dark) .bg-white\/95:not(.publication-paper):not(.publication-paper *),
+:root:not(.dark) .bg-white\/92:not(.publication-paper):not(.publication-paper *),
+:root:not(.dark) .bg-white\/90:not(.publication-paper):not(.publication-paper *) {
+  background-color: rgba(232, 227, 220, 0.94);
+}
+
+:root:not(.dark) .bg-slate-100 > .bg-white {
+  background-color: var(--bg-surface-elevated);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+:root:not(.dark) .bg-slate-50:not(.publication-paper):not(.publication-paper *),
+:root:not(.dark) .bg-slate-50\/90:not(.publication-paper):not(.publication-paper *),
+:root:not(.dark) .bg-slate-50\/70:not(.publication-paper):not(.publication-paper *),
+:root:not(.dark) .bg-slate-50\/60:not(.publication-paper):not(.publication-paper *),
+:root:not(.dark) .bg-slate-50\/50:not(.publication-paper):not(.publication-paper *) {
+  background-color: #ede8df;
+}
+
+:root:not(.dark) .bg-slate-100:not(.publication-paper):not(.publication-paper *) {
+  background-color: var(--bg-subtle);
+}
+
+:root:not(.dark) .bg-slate-200:not(.publication-paper):not(.publication-paper *) {
+  background-color: #d5cec2;
+}
+
+:root:not(.dark) .bg-\[\#f9f8f4\]:not(.publication-paper):not(.publication-paper *) {
+  background-color: #ede8df;
+}
+
+:root:not(.dark) .bg-\[\#F8FAFC\] {
+  background-color: var(--bg-canvas);
+}
+
+:root:not(.dark) .hover\:bg-slate-50:hover,
+:root:not(.dark) .hover\:bg-white:hover,
+:root:not(.dark) .hover\:bg-white\/70:hover {
+  background-color: #ebe5dc;
+}
+
+:root:not(.dark) .hover\:bg-slate-100:hover {
+  background-color: #dfd8cc;
+}
+
+:root:not(.dark) .hover\:bg-slate-200:hover {
+  background-color: #d3cbbd;
+}
+
+/* Warm newspaper hairline borders */
+:root:not(.dark) .border-slate-100:not(.publication-paper) {
+  border-color: rgba(24, 24, 27, 0.1);
+}
+
+:root:not(.dark) .border-slate-200:not(.publication-paper),
+:root:not(.dark) .border-slate-200\/90:not(.publication-paper),
+:root:not(.dark) .border-slate-200\/80:not(.publication-paper),
+:root:not(.dark) .border-slate-200\/70:not(.publication-paper) {
+  border-color: var(--border-hairline);
+}
+
+:root:not(.dark) .border-slate-300:not(.publication-paper) {
+  border-color: var(--border-strong);
+}
+
+:root:not(.dark) .divide-slate-100 > :not(:last-child) {
+  border-color: rgba(24, 24, 27, 0.1);
+}
+
+:root:not(.dark) .divide-slate-200 > :not(:last-child) {
+  border-color: var(--border-hairline);
+}
+
+/* High-contrast charcoal typography on cream newsprint */
+:root:not(.dark) .text-slate-950:not(.publication-paper):not(.publication-paper *),
+:root:not(.dark) .text-slate-900:not(.publication-paper):not(.publication-paper *) {
+  color: #18181b;
+}
+
+:root:not(.dark) .text-slate-800:not(.publication-paper):not(.publication-paper *) {
+  color: #242220;
+}
+
+:root:not(.dark) .text-slate-700:not(.publication-paper):not(.publication-paper *) {
+  color: #2e2b28;
+}
+
+:root:not(.dark) .text-slate-600:not(.publication-paper):not(.publication-paper *) {
+  color: #44403c;
+}
+
+:root:not(.dark) .text-slate-500:not(.publication-paper):not(.publication-paper *) {
+  color: #57534e;
+}
+
+:root:not(.dark) .text-slate-400:not(.publication-paper):not(.publication-paper *) {
+  color: #6b655e;
+}
+
+/* High-fidelity red accent harmonization in Editorial Cream light mode */
+:root:not(.dark) .bg-blue-700:not(.publication-paper *),
+:root:not(.dark) .bg-blue-600:not(.publication-paper *),
+:root:not(.dark) .bg-\[\#1b4b8a\]:not(.publication-paper *) {
+  background-color: var(--accent-red);
+}
+
+:root:not(.dark) .hover\:bg-blue-800:hover,
+:root:not(.dark) .hover\:bg-blue-700:hover,
+:root:not(.dark) .hover\:bg-\[\#163d73\]:hover {
+  background-color: var(--accent-red-hover);
+}
+
+:root:not(.dark) .bg-blue-50:not(.publication-paper *),
+:root:not(.dark) .bg-blue-50\/75:not(.publication-paper *),
+:root:not(.dark) .bg-blue-50\/70:not(.publication-paper *),
+:root:not(.dark) .bg-blue-50\/50:not(.publication-paper *) {
+  background-color: var(--accent-red-soft);
+}
+
+:root:not(.dark) .hover\:bg-blue-50:hover,
+:root:not(.dark) .hover\:bg-blue-50\/40:hover {
+  background-color: rgba(185, 28, 28, 0.13);
+}
+
+:root:not(.dark) .border-blue-200:not(.publication-paper *),
+:root:not(.dark) .border-blue-300:not(.publication-paper *) {
+  border-color: var(--accent-red-border);
+}
+
+:root:not(.dark) .text-blue-700:not(.publication-paper *),
+:root:not(.dark) .text-blue-800:not(.publication-paper *),
+:root:not(.dark) .text-\[\#1b4b8a\]:not(.publication-paper *),
+:root:not(.dark) .text-\[\#1d4e89\]:not(.publication-paper *) {
+  color: var(--accent-red-text);
+}
+
+:root:not(.dark) .hover\:text-blue-700:hover {
+  color: var(--accent-red-hover);
+}
+
+:root:not(.dark) input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+:root:not(.dark) select,
+:root:not(.dark) textarea {
+  background-color: #faf7f2;
+  color: #18181b;
+  border-color: rgba(24, 24, 27, 0.24);
+}
+
+/* ==========================================================================
+   CHARCOAL SLATE DARK MODE SURFACE, INK & RED ACCENT HARMONIZATION
+   Deep obsidian charcoal starting at #0f0f0f with WCAG AA/AAA text contrast
+   and high-fidelity red accents (#dc2626 / #f87171)
+   ========================================================================== */
 .dark .bg-white:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
   background-color: var(--bg-surface);
 }
@@ -221,13 +404,13 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 .dark .bg-white\/95:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
 .dark .bg-white\/92:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
 .dark .bg-white\/90:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
-  background-color: rgba(19, 29, 49, 0.95);
+  background-color: rgba(23, 23, 25, 0.95);
 }
 
-/* Active buttons/tabs inside recessed bg-slate-100 segmented rails lift clearly above the track */
+/* Active buttons/tabs inside recessed segmented rails lift clearly above the charcoal track */
 .dark .bg-slate-100 > .bg-white:not([class*="dark:bg-"]) {
-  background-color: #20314f;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(148, 163, 184, 0.22);
+  background-color: #26262b;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .dark .bg-slate-50:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
@@ -235,30 +418,36 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 .dark .bg-slate-50\/70:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
 .dark .bg-slate-50\/60:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
 .dark .bg-slate-50\/50:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
-  background-color: #0e1729;
+  background-color: var(--bg-subtle);
 }
 
 .dark .bg-slate-100:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
-  background-color: #0b1220;
+  background-color: #111113;
 }
 
 .dark .bg-slate-200:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
-  background-color: #1e2d47;
+  background-color: #27272a;
 }
 
-/* Solid dark CTA buttons stay distinctly visible against dark cards */
-.dark button.bg-slate-900:not([class*="dark:bg-"]) {
-  background-color: #2563eb;
-  border-color: #3b82f6;
+/* Primary CTA buttons in dark mode use high-fidelity crimson red */
+.dark button.bg-slate-900:not([class*="dark:bg-"]),
+.dark .bg-blue-700:not([class*="dark:bg-"]),
+.dark .bg-blue-600:not([class*="dark:bg-"]),
+.dark .bg-\[\#1b4b8a\]:not([class*="dark:bg-"]) {
+  background-color: var(--accent-red);
+  border-color: rgba(248, 113, 113, 0.4);
   color: #ffffff;
 }
 
-.dark button.bg-slate-900:not([class*="dark:bg-"]):hover {
-  background-color: #1d4ed8;
+.dark button.bg-slate-900:not([class*="dark:bg-"]):hover,
+.dark .hover\:bg-blue-800:hover,
+.dark .hover\:bg-blue-700:hover,
+.dark .hover\:bg-\[\#163d73\]:hover {
+  background-color: var(--accent-red-hover);
 }
 
 .dark .bg-\[\#f9f8f4\]:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
-  background-color: #1a2438;
+  background-color: #1c1c20;
 }
 
 .dark .bg-\[\#F8FAFC\] {
@@ -269,81 +458,81 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 .dark .bg-blue-50\/75:not([class*="dark:bg-"]),
 .dark .bg-blue-50\/70:not([class*="dark:bg-"]),
 .dark .bg-blue-50\/50:not([class*="dark:bg-"]) {
-  background-color: rgba(37, 99, 235, 0.22);
+  background-color: var(--accent-red-soft);
 }
 
 .dark .bg-emerald-50:not([class*="dark:bg-"]),
 .dark .bg-emerald-50\/70:not([class*="dark:bg-"]) {
-  background-color: rgba(16, 185, 129, 0.18);
+  background-color: rgba(16, 185, 129, 0.15);
 }
 
 .dark .bg-amber-50:not([class*="dark:bg-"]),
 .dark .bg-amber-50\/70:not([class*="dark:bg-"]) {
-  background-color: rgba(245, 158, 11, 0.18);
+  background-color: rgba(245, 158, 11, 0.15);
 }
 
 .dark .bg-rose-50:not([class*="dark:bg-"]) {
-  background-color: rgba(244, 63, 94, 0.18);
+  background-color: rgba(220, 38, 38, 0.18);
 }
 
 .dark .hover\:bg-slate-50:not([class*="dark:hover:bg-"]):hover,
 .dark .hover\:bg-white:not([class*="dark:hover:bg-"]):hover,
 .dark .hover\:bg-white\/70:not([class*="dark:hover:bg-"]):hover {
-  background-color: #1c2a44;
+  background-color: #202024;
 }
 
 .dark .hover\:bg-slate-100:not([class*="dark:hover:bg-"]):hover {
-  background-color: #233352;
+  background-color: #26262b;
 }
 
 .dark .hover\:bg-slate-200:not([class*="dark:hover:bg-"]):hover {
-  background-color: #2c3f63;
+  background-color: #2f2f36;
 }
 
 .dark .hover\:bg-blue-50:not([class*="dark:hover:bg-"]):hover,
 .dark .hover\:bg-blue-50\/40:not([class*="dark:hover:bg-"]):hover {
-  background-color: rgba(59, 130, 246, 0.28);
+  background-color: rgba(220, 38, 38, 0.22);
 }
 
 .dark .hover\:bg-rose-50:not([class*="dark:hover:bg-"]):hover {
-  background-color: rgba(244, 63, 94, 0.26);
+  background-color: rgba(220, 38, 38, 0.24);
 }
 
 .dark .hover\:bg-\[\#f2efe6\]:not([class*="dark:hover:bg-"]):hover {
-  background-color: #25334f;
+  background-color: #26262b;
 }
 
 .dark .focus\:bg-white:focus {
-  background-color: #0f1a2e;
+  background-color: #141416;
 }
 
-/* High-contrast typography luminance ladder for dark mode (all >= 6.9:1 on #131d31) */
+/* High-contrast typography luminance ladder on Charcoal Slate (#171719) */
 .dark .text-slate-950:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
   color: #ffffff;
 }
 
 .dark .text-slate-900:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
-  color: #f8fafc;
+  color: #f5f5f5;
 }
 
 .dark .text-slate-800:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
-  color: #eef2f7;
+  color: #e4e4e7;
 }
 
 .dark .text-slate-700:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
-  color: #dce4f0;
+  color: #d4d4d8;
 }
 
 .dark .text-slate-600:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
-  color: #c9d6e8;
+  color: #c4c4cc;
 }
 
 .dark .text-slate-500:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
-  color: #b4c4da;
+  color: #a1a1aa;
 }
 
 .dark .text-slate-400:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
-  color: #9bb0cc;
+  color: #93939e;
 }
 
 .dark .hover\:text-slate-950:not([class*="dark:hover:text-"]):hover,
@@ -353,22 +542,22 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 }
 
 .dark .hover\:text-blue-700:hover {
-  color: #93c5fd;
+  color: #fca5a5;
 }
 
 .dark .hover\:text-rose-600:hover {
-  color: #fda4af;
+  color: #fca5a5;
 }
 
-/* Semantic accent text — bright, crisp contrast on dark navy cards */
+/* High-fidelity Red & Semantic Accent Text on Charcoal Slate */
 .dark .text-blue-700:not([class*="dark:text-"]),
 .dark .text-\[\#1b4b8a\]:not([class*="dark:text-"]),
 .dark .text-\[\#1d4e89\]:not([class*="dark:text-"]) {
-  color: #7cc0ff;
+  color: #f87171;
 }
 
 .dark .text-blue-800:not([class*="dark:text-"]) {
-  color: #93c5fd;
+  color: #fca5a5;
 }
 
 .dark .text-emerald-600:not([class*="dark:text-"]),
@@ -395,17 +584,17 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 
 .dark .text-rose-700:not([class*="dark:text-"]),
 .dark .text-red-700:not([class*="dark:text-"]) {
-  color: #fda4af;
+  color: #f87171;
 }
 
 .dark .text-\[\#9a7332\]:not([class*="dark:text-"]),
 .dark .text-\[\#78551f\]:not([class*="dark:text-"]),
 .dark .text-\[\#b08d57\]:not([class*="dark:text-"]) {
-  color: #e6c687;
+  color: #f87171;
 }
 
 .dark .border-slate-100:not(.publication-paper) {
-  border-color: rgba(148, 163, 184, 0.14);
+  border-color: rgba(255, 255, 255, 0.07);
 }
 
 .dark .border-slate-200:not(.publication-paper),
@@ -416,31 +605,32 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 }
 
 .dark .border-slate-300:not(.publication-paper) {
-  border-color: rgba(148, 163, 184, 0.32);
+  border-color: var(--border-strong);
 }
 
 .dark .border-\[\#d6d3cb\] {
-  border-color: rgba(212, 175, 106, 0.32);
+  border-color: rgba(248, 113, 113, 0.32);
 }
 
-.dark .border-blue-200 {
-  border-color: rgba(96, 165, 250, 0.38);
+.dark .border-blue-200,
+.dark .border-blue-300 {
+  border-color: var(--accent-red-border);
 }
 
 .dark .border-emerald-200 {
-  border-color: rgba(52, 211, 153, 0.36);
+  border-color: rgba(52, 211, 153, 0.34);
 }
 
 .dark .border-amber-200 {
-  border-color: rgba(251, 191, 36, 0.36);
+  border-color: rgba(251, 191, 36, 0.34);
 }
 
 .dark .border-rose-200 {
-  border-color: rgba(251, 113, 133, 0.36);
+  border-color: var(--accent-red-border);
 }
 
 .dark .divide-slate-100 > :not(:last-child) {
-  border-color: rgba(148, 163, 184, 0.14);
+  border-color: rgba(255, 255, 255, 0.07);
 }
 
 .dark .divide-slate-200 > :not(:last-child) {
@@ -450,38 +640,46 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 .dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 .dark select,
 .dark textarea {
-  background-color: #0d1526;
-  color: #f8fafc;
-  border-color: rgba(148, 163, 184, 0.32);
+  background-color: #131315;
+  color: #f5f5f5;
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .dark input::placeholder,
 .dark textarea::placeholder,
 .dark .placeholder\:text-slate-400::placeholder,
 .dark .placeholder\:text-slate-500::placeholder {
-  color: #94a8c4;
+  color: #8c8c96;
 }
 
-/* Recharts dark-mode chart legibility */
+/* Recharts dark-mode & cream light-mode chart legibility */
+:root:not(.dark) .recharts-cartesian-grid line {
+  stroke: rgba(24, 24, 27, 0.11) !important;
+}
+
+:root:not(.dark) .recharts-text {
+  fill: #2e2b28 !important;
+}
+
 .dark .recharts-cartesian-grid line {
-  stroke: rgba(148, 163, 184, 0.18) !important;
+  stroke: rgba(255, 255, 255, 0.1) !important;
 }
 
 .dark .recharts-polar-grid line,
 .dark .recharts-polar-grid path,
 .dark .recharts-polar-grid circle {
-  stroke: rgba(148, 163, 184, 0.25) !important;
+  stroke: rgba(255, 255, 255, 0.16) !important;
 }
 
 .dark .recharts-text {
-  fill: #cbd5e1 !important;
+  fill: #d4d4d8 !important;
 }
 
 .dark .recharts-default-tooltip {
-  background-color: #0f172a !important;
-  border-color: rgba(148, 163, 184, 0.35) !important;
-  color: #f8fafc !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+  background-color: #171719 !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #f5f5f5 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72) !important;
 }
 
 .dark .recharts-tooltip-label {
@@ -489,32 +687,62 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 }
 
 .dark .recharts-legend-item-text {
-  color: #e2e8f0 !important;
+  color: #e4e4e7 !important;
 }
 
 /* Interactive custom SVG plot theming (excluded from standalone white-paper exports) */
+:root:not(.dark) .svg-plot-bg {
+  fill: #f4f0e8;
+}
+
+:root:not(.dark) .svg-gridline {
+  stroke: rgba(24, 24, 27, 0.12);
+}
+
+:root:not(.dark) .svg-axis-line {
+  stroke: rgba(24, 24, 27, 0.36);
+}
+
+:root:not(.dark) .svg-tick-text,
+:root:not(.dark) .svg-label {
+  fill: #2e2b28;
+}
+
+:root:not(.dark) .svg-axis-title,
+:root:not(.dark) .svg-label-strong {
+  fill: #18181b;
+}
+
+:root:not(.dark) .svg-selected-row {
+  fill: rgba(185, 28, 28, 0.1);
+}
+
+:root:not(.dark) .svg-selected-ring {
+  stroke: #b91c1c;
+}
+
 .dark .svg-plot-bg {
-  fill: #0d1526;
+  fill: #131315;
 }
 
 .dark .svg-gridline {
-  stroke: rgba(148, 163, 184, 0.18);
+  stroke: rgba(255, 255, 255, 0.1);
 }
 
 .dark .svg-axis-line {
-  stroke: rgba(148, 163, 184, 0.44);
+  stroke: rgba(255, 255, 255, 0.34);
 }
 
 .dark .svg-tick-text {
-  fill: #cbd5e1;
+  fill: #d4d4d8;
 }
 
 .dark .svg-axis-title {
-  fill: #e2e8f0;
+  fill: #f5f5f5;
 }
 
 .dark .svg-label {
-  fill: #cbd5e1;
+  fill: #d4d4d8;
 }
 
 .dark .svg-label-strong {
@@ -522,33 +750,33 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 }
 
 .dark .svg-selected-row {
-  fill: rgba(59, 130, 246, 0.22);
+  fill: rgba(220, 38, 38, 0.2);
 }
 
 .dark .svg-selected-ring {
-  stroke: #e6c687;
+  stroke: #ef4444;
 }
 
 .dark .svg-selected-dot {
-  fill: #0d1526;
+  fill: #131315;
 }
 
 .dark .svg-dot {
-  stroke: #0d1526;
+  stroke: #131315;
 }
 
 .dark .svg-iso-label {
-  fill: #e2e8f0;
-  stroke: #0d1526;
+  fill: #e4e4e7;
+  stroke: #131315;
 }
 
 .dark .svg-iso-label-strong {
   fill: #ffffff;
-  stroke: #0d1526;
+  stroke: #131315;
 }
 
 .dark .svg-median-dot {
-  stroke: #0d1526;
+  stroke: #131315;
 }
 
 /* Publication-grade KaTeX scientific notation harmonization */
@@ -566,14 +794,14 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
   font-size: 1.08em;
 }
 
-/* Global WCAG 2.2 AA accessible focus rings */
+/* Global WCAG 2.2 AA accessible focus rings in High-Fidelity Red */
 button:focus-visible,
 a:focus-visible,
 select:focus-visible,
 input:not([type="range"]):focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #1b4b8a;
+  outline: 2px solid #b91c1c;
   outline-offset: 2px;
 }
 
@@ -583,7 +811,7 @@ textarea:focus-visible,
 .dark input:not([type="range"]):focus-visible,
 .dark textarea:focus-visible,
 .dark [tabindex]:focus-visible {
-  outline: 2px solid #60a5fa;
+  outline: 2px solid #f87171;
   outline-offset: 2px;
 }
 
@@ -598,5 +826,3 @@ textarea:focus-visible,
     scroll-behavior: auto !important;
   }
 }
-
-

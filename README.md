@@ -1,6 +1,6 @@
 # ExergiaLab: Dual-Era Energy Security, Exergy MRIO & Sustainability Workbench
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24768655.svg)](https://doi.org/10.5281/zenodo.24768655)
+<a href="https://doi.org/10.5281/zenodo.24768655"><img src="public/badges/zenodo-doi.svg" alt="DOI: 10.5281/zenodo.24768655" width="216" height="20" /></a>
 
 **Author:** Samuel Asumadu Sarkodie (Corresponding Author)  
 **Affiliation:** Independent Researcher  

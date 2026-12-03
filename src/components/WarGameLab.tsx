@@ -226,9 +226,9 @@ export function WarGameLab({
   return (
     <div className="max-w-[1440px] mx-auto px-6 py-6 space-y-6">
       {/* Top Empirical Summary Ribbon */}
-      <div className="relative overflow-hidden bg-white border border-slate-200 border-t-2 border-t-[#b08d57] rounded-lg p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="relative overflow-hidden bg-white border border-slate-200 border-t-2 border-t-[#b91c1c] dark:border-t-[#dc2626] rounded-lg p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9a7332] dark:text-[#d4af6a]">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#b91c1c] dark:text-[#f87171]">
             Live Empirical Databank · Polyglot Pipeline Output
           </div>
           <h1 className="text-2xl font-semibold text-slate-950 font-[var(--font-serif)] mt-1">

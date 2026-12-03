@@ -35,8 +35,8 @@ export interface ChartThemeTokens {
 }
 
 /**
- * Unified dark/light theme tokens for all Recharts and SVG data visualizations.
- * Ensures WCAG AA legibility on axes, gridlines, reference lines, and tooltips.
+ * Unified dark (Charcoal Slate + Red) and light (Editorial Cream + Red + Charcoal)
+ * tokens for all Recharts and SVG visualizations.
  */
 export function useChartTheme(): ChartThemeTokens {
   const { theme } = useTheme();
@@ -45,37 +45,37 @@ export function useChartTheme(): ChartThemeTokens {
   return useMemo<ChartThemeTokens>(
     () => ({
       isDark,
-      gridStroke: isDark ? '#253552' : '#e2e8f0',
-      axisStroke: isDark ? '#4a6085' : '#94a3b8',
-      axisTickFill: isDark ? '#dce4f0' : '#334155',
-      axisTitleFill: isDark ? '#f1f5f9' : '#334155',
-      referenceStroke: isDark ? '#e6c687' : '#b08d57',
-      zeroLineStroke: isDark ? '#b4c4da' : '#475569',
+      gridStroke: isDark ? '#27272a' : '#d6cfc3',
+      axisStroke: isDark ? '#52525b' : '#78716c',
+      axisTickFill: isDark ? '#d4d4d8' : '#2e2b28',
+      axisTitleFill: isDark ? '#f5f5f5' : '#18181b',
+      referenceStroke: isDark ? '#ef4444' : '#b91c1c',
+      zeroLineStroke: isDark ? '#a1a1aa' : '#44403c',
       tooltipStyle: {
-        backgroundColor: isDark ? '#0f172a' : '#ffffff',
-        borderColor: isDark ? '#475569' : '#cbd5e1',
-        color: isDark ? '#f8fafc' : '#0f172a',
+        backgroundColor: isDark ? '#171719' : '#faf7f2',
+        borderColor: isDark ? '#3f3f46' : '#c4bcb0',
+        color: isDark ? '#f5f5f5' : '#18181b',
         fontSize: 12,
         borderRadius: 6,
         fontFamily: 'IBM Plex Mono, monospace',
         boxShadow: isDark
-          ? '0 8px 24px rgba(2, 6, 23, 0.65)'
-          : '0 6px 18px rgba(15, 23, 42, 0.08)',
+          ? '0 10px 26px rgba(0, 0, 0, 0.72)'
+          : '0 6px 18px rgba(24, 24, 27, 0.1)',
       },
       tooltipLabelStyle: {
-        color: isDark ? '#ffffff' : '#0f172a',
+        color: isDark ? '#ffffff' : '#18181b',
         fontWeight: 600,
       },
       legendStyle: {
         fontSize: 11,
-        color: isDark ? '#e2e8f0' : '#334155',
+        color: isDark ? '#e4e4e7' : '#2e2b28',
       },
-      polarGridStroke: isDark ? '#324666' : '#cbd5e1',
-      polarAngleFill: isDark ? '#e2e8f0' : '#334155',
-      polarRadiusFill: isDark ? '#cbd5e1' : '#64748b',
-      surfaceBg: isDark ? '#0d1526' : '#ffffff',
-      dunkelflauteFill: isDark ? '#881337' : '#ffe4e6',
-      dunkelflauteOpacity: isDark ? 0.36 : 0.55,
+      polarGridStroke: isDark ? '#323238' : '#cfc7ba',
+      polarAngleFill: isDark ? '#e4e4e7' : '#2e2b28',
+      polarRadiusFill: isDark ? '#a1a1aa' : '#57534e',
+      surfaceBg: isDark ? '#131315' : '#f4f0e8',
+      dunkelflauteFill: isDark ? '#991b1b' : '#fecaca',
+      dunkelflauteOpacity: isDark ? 0.34 : 0.45,
     }),
     [isDark]
   );

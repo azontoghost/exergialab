@@ -281,7 +281,7 @@ export function PublicationExportModal({
                     onClick={() => setPresetId(p.id)}
                     className={`text-left px-3 py-2 rounded-md border transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-[#f9f8f4] border-[#b08d57] text-slate-950'
+                        ? 'bg-[#b91c1c]/8 dark:bg-[#dc2626]/16 border-[#b91c1c] dark:border-[#f87171] text-slate-950'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >

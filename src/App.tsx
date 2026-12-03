@@ -12,6 +12,7 @@ import { Header } from './components/Header';
 import { HourlyGridLab } from './components/HourlyGridLab';
 import { IndicesWorkbench } from './components/IndicesWorkbench';
 import { MobileBriefingView } from './components/MobileBriefingView';
+import { MobileNavDrawer } from './components/MobileNavDrawer';
 import { PolicyBriefModal } from './components/PolicyBriefModal';
 import { ReproduceDrawer } from './components/ReproduceDrawer';
 import { ScorecardEmbedModal } from './components/ScorecardEmbedModal';
@@ -39,6 +40,7 @@ import {
   decodeScenarioFromUrl,
   type WarGameUrlState,
 } from './engine/urlState';
+import { useCountrySeo } from './hooks/useCountrySeo';
 import { useMonteCarloWorker } from './hooks/useMonteCarloWorker';
 import type {
   CountryEnergyProfile,
@@ -115,6 +117,7 @@ function ExergiaLabWorkspace({
   const [policyBriefOpen, setPolicyBriefOpen] = useState(false);
   const [sweeperOpen, setSweeperOpen] = useState(false);
   const [teachingLabOpen, setTeachingLabOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [copiedCitation, setCopiedCitation] = useState(false);
 
   // Compare Scenario state: pinned baseline parameters overlaid against live active parameters
@@ -243,6 +246,19 @@ function ExergiaLabWorkspace({
     [mcSummaries, selectedIso]
   );
 
+  const compareResult = useMemo(
+    () => (h2hOpen ? computedResults.find((r) => r.iso3 === compareIso) ?? null : null),
+    [h2hOpen, computedResults, compareIso]
+  );
+
+  useCountrySeo({
+    selectedResult,
+    allResults: computedResults,
+    activeTab,
+    params,
+    compareResult,
+  });
+
   const handleResetParams = () => {
     setParams(DEFAULT_MODEL_PARAMETERS);
     setActiveStoryId(null);
@@ -352,7 +368,7 @@ function ExergiaLabWorkspace({
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-md focus:bg-[#1b4b8a] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-md focus:bg-[#b91c1c] dark:focus:bg-[#dc2626] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg"
       >
         Skip to main content
       </a>
@@ -363,10 +379,12 @@ function ExergiaLabWorkspace({
 
       <Header
         activeTab={activeTab}
+        mobileBriefingMode={mobileBriefingMode}
         onSelectTab={(tab) => {
           setActiveTab(tab);
           if (tab !== 'indices') setMobileBriefingMode(false);
         }}
+        onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
         onOpenExport={() => setExportOpen(true)}
         onOpenReproduce={() => setReproduceOpen(true)}
         onOpenCommandPalette={() => setCommandOpen(true)}
@@ -386,6 +404,11 @@ function ExergiaLabWorkspace({
             selectedCountry={selectedCountry}
             selectedResult={selectedResult}
             onSelectIso={setSelectedIso}
+            onSelectTab={(tab) => {
+              setActiveTab(tab);
+              if (tab !== 'indices') setMobileBriefingMode(false);
+            }}
+            onOpenNavDrawer={() => setMobileDrawerOpen(true)}
             onOpenScorecard={() => setScorecardOpen(true)}
             onOpenH2H={() => setH2hOpen(true)}
             onOpenPolicyBrief={() => setPolicyBriefOpen(true)}
@@ -478,22 +501,22 @@ function ExergiaLabWorkspace({
         )}
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#0c1220]/90 backdrop-blur-xs mt-12 transition-colors">
-        <div className="max-w-[1440px] mx-auto px-6 py-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-300">
+      <footer className="border-t border-black/15 dark:border-white/10 bg-[#e8e3dc]/95 dark:bg-[#0f0f0f]/95 backdrop-blur-xs mt-12 transition-colors">
+        <div className="max-w-[1440px] mx-auto px-6 py-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs text-[#44403c] dark:text-[#d4d4d8]">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-[var(--font-serif)] text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <span className="font-[var(--font-serif)] text-sm font-semibold text-[#18181b] dark:text-[#f5f5f5]">
                 ExergiaLab
               </span>
-              <span aria-hidden="true" className="text-slate-400 dark:text-slate-400">·</span>
-              <span className="text-slate-700 dark:text-slate-200">
+              <span aria-hidden="true" className="text-[#78716c] dark:text-[#71717a]">·</span>
+              <span className="text-[#2e2b28] dark:text-[#e4e4e7]">
                 Samuel Asumadu Sarkodie · Independent Researcher
               </span>
               <a
                 href={ZENODO_DOI_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#d6d3cb] dark:border-[#b08d57]/35 bg-[#f9f8f4] dark:bg-[#151e30] font-mono text-[11px] text-[#78551f] dark:text-[#e6c687] hover:border-[#b08d57] transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#b91c1c]/30 dark:border-[#f87171]/35 bg-[#f4f0e8] dark:bg-[#171719] font-mono text-[11px] text-[#b91c1c] dark:text-[#fca5a5] hover:border-[#b91c1c] dark:hover:border-[#ef4444] transition-colors"
               >
                 <span>DOI: 10.5281/zenodo.24768655</span>
                 <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
@@ -501,17 +524,17 @@ function ExergiaLabWorkspace({
               <button
                 type="button"
                 onClick={handleCopyCitation}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1b2840] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-black/20 dark:border-white/15 bg-[#f4f0e8] dark:bg-[#171719] text-[#18181b] dark:text-[#e4e4e7] hover:bg-[#faf7f2] dark:hover:bg-[#222226] transition-colors cursor-pointer"
               >
                 {copiedCitation ? (
                   <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 ) : (
-                  <Copy className="w-3 h-3 text-slate-500 dark:text-slate-300" aria-hidden="true" />
+                  <Copy className="w-3 h-3 text-[#57534e] dark:text-[#a1a1aa]" aria-hidden="true" />
                 )}
                 <span>{copiedCitation ? 'Citation Copied' : 'Copy Citation'}</span>
               </button>
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300">
+            <p className="text-[11px] text-[#57534e] dark:text-[#a1a1aa]">
               Open-Access Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch &amp; Safe-Just Sustainability Workbench
             </p>
           </div>
@@ -519,28 +542,28 @@ function ExergiaLabWorkspace({
             <button
               type="button"
               onClick={() => setTeachingLabOpen(true)}
-              className="py-1 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
+              className="py-1 text-[#2e2b28] dark:text-[#d4d4d8] hover:text-[#b91c1c] dark:hover:text-[#f87171] transition-colors cursor-pointer"
             >
               Teaching Lab
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('harmonizer')}
-              className="py-1 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
+              className="py-1 text-[#2e2b28] dark:text-[#d4d4d8] hover:text-[#b91c1c] dark:hover:text-[#f87171] transition-colors cursor-pointer"
             >
               Dataset Crosswalk
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('databank')}
-              className="py-1 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
+              className="py-1 text-[#2e2b28] dark:text-[#d4d4d8] hover:text-[#b91c1c] dark:hover:text-[#f87171] transition-colors cursor-pointer"
             >
               REST API · Python · R · Stata
             </button>
             <button
               type="button"
               onClick={() => setExportOpen(true)}
-              className="py-1 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
+              className="py-1 text-[#2e2b28] dark:text-[#d4d4d8] hover:text-[#b91c1c] dark:hover:text-[#f87171] transition-colors cursor-pointer"
             >
               Download Replication Bundle
             </button>
@@ -634,6 +657,29 @@ function ExergiaLabWorkspace({
         onClose={() => setReproduceOpen(false)}
         selectedIso={selectedIso}
         params={params}
+      />
+
+      <MobileNavDrawer
+        isOpen={mobileDrawerOpen}
+        onClose={() => setMobileDrawerOpen(false)}
+        activeTab={activeTab}
+        mobileBriefingMode={mobileBriefingMode}
+        selectedResult={selectedResult}
+        onSelectBriefing={() => {
+          setActiveTab('indices');
+          setMobileBriefingMode(true);
+        }}
+        onSelectFullIndices={() => {
+          setActiveTab('indices');
+          setMobileBriefingMode(false);
+        }}
+        onSelectTab={(tab) => {
+          setActiveTab(tab);
+          if (tab !== 'indices') setMobileBriefingMode(false);
+        }}
+        onOpenScorecard={() => setScorecardOpen(true)}
+        onOpenH2H={() => setH2hOpen(true)}
+        onOpenPolicyBrief={() => setPolicyBriefOpen(true)}
       />
     </div>
   );

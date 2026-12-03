@@ -439,7 +439,7 @@ export function IndicesWorkbench({
           <button
             type="button"
             onClick={() => setPubStudioOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#9a7332] bg-[#f9f8f4] hover:bg-[#f2efe6] border border-[#b08d57] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#b91c1c] dark:text-[#f87171] bg-[#f4f0e8] dark:bg-[#1c1c20] hover:bg-[#ede8df] dark:hover:bg-[#26262b] border border-[#b91c1c]/40 dark:border-[#f87171]/40 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>Figure Studio</span>

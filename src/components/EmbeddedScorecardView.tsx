@@ -61,7 +61,7 @@ export function EmbeddedScorecardView({
 
   return (
     <div className="min-h-screen bg-slate-50 p-3 flex items-center justify-center">
-      <article className="w-full max-w-[540px] bg-white border border-slate-200 border-t-4 border-t-[#b08d57] rounded-lg p-4 shadow-xs space-y-3.5">
+      <article className="w-full max-w-[540px] bg-white border border-slate-200 border-t-4 border-t-[#b91c1c] dark:border-t-[#dc2626] rounded-lg p-4 shadow-xs space-y-3.5">
         <header className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="text-[10px] font-semibold uppercase tracking-widest text-[#9a7332]">

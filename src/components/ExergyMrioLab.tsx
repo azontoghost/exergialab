@@ -459,7 +459,7 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
                               onBlur={() => setHoveredCell(null)}
                               style={{ backgroundColor: bgColor, color: textColor }}
                               className={`text-center py-2 px-1.5 rounded-xs cursor-crosshair transition-transform ${
-                                isHovered ? 'ring-2 ring-slate-900 dark:ring-sky-300' : ''
+                                isHovered ? 'ring-2 ring-[#b91c1c] dark:ring-[#f87171]' : ''
                               }`}
                             >
                               {val.toFixed(1)}
