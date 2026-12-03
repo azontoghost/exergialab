@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   Area,
   AreaChart,
@@ -20,6 +20,7 @@ import type {
   ModelParameters,
   SeasonProfile,
 } from '../types/energy';
+import { MathFormula, toSciTex } from './MathFormula';
 
 interface HourlyGridLabProps {
   countries: CountryEnergyProfile[];
@@ -53,6 +54,7 @@ export function HourlyGridLab({
   const [season, setSeason] = useState<SeasonProfile>('winter_dunkelflaute');
   const [loadAdder, setLoadAdder] = useState<LoadAdderType>('ai_datacenter');
   const [addedPeakMw, setAddedPeakMw] = useState(250);
+  const [showPhysics, setShowPhysics] = useState(false);
 
   const sortedCountries = useMemo(
     () => [...countries].sort((a, b) => a.name.localeCompare(b.name)),
@@ -237,7 +239,11 @@ export function HourlyGridLab({
             </div>
 
             <PhysicsSlider
-              label="Cut-in Wind Speed (v_cut_in)"
+              label={
+                <>
+                  Cut-in Wind Speed (<MathFormula tex="v_{\mathrm{cut\text{-}in}}" />)
+                </>
+              }
               value={params.era5.vCutIn}
               min={2.0}
               max={4.5}
@@ -246,7 +252,11 @@ export function HourlyGridLab({
               onChange={(v) => updateEra5('vCutIn', v)}
             />
             <PhysicsSlider
-              label="Rated Wind Speed (v_rated)"
+              label={
+                <>
+                  Rated Wind Speed (<MathFormula tex="v_{\mathrm{rated}}" />)
+                </>
+              }
               value={params.era5.vRated}
               min={9.5}
               max={15.0}
@@ -255,7 +265,11 @@ export function HourlyGridLab({
               onChange={(v) => updateEra5('vRated', v)}
             />
             <PhysicsSlider
-              label="PV Temp. Derating (γ_T)"
+              label={
+                <>
+                  PV Temp. Derating (<MathFormula tex="\gamma_T" />)
+                </>
+              }
               value={params.era5.gammaT}
               min={-0.0055}
               max={-0.002}
@@ -264,7 +278,11 @@ export function HourlyGridLab({
               onChange={(v) => updateEra5('gammaT', v)}
             />
             <PhysicsSlider
-              label="PV Performance Ratio (PR)"
+              label={
+                <>
+                  PV Performance Ratio (<MathFormula tex="\mathrm{PR}" />)
+                </>
+              }
               value={params.era5.performanceRatio}
               min={0.72}
               max={0.93}
@@ -273,10 +291,63 @@ export function HourlyGridLab({
               onChange={(v) => updateEra5('performanceRatio', v)}
             />
           </div>
+
+          <div className="pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setShowPhysics((s) => !s)}
+              className="w-full py-2 px-3 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors cursor-pointer"
+            >
+              {showPhysics ? 'Hide ERA5 Physics Equations' : 'Inspect ERA5 Physics Equations'}
+            </button>
+          </div>
         </aside>
 
         {/* Right Charts Stage */}
         <div className="space-y-6 min-w-0">
+          {showPhysics && (
+            <section className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <div className="text-slate-200 font-semibold">
+                  Copernicus ERA5 Renewable Physics &amp; Marginal Distortion Formulation
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  <MathFormula
+                    tex={`\\gamma_T = ${toSciTex(params.era5.gammaT, 2)}\\;^{\\circ}\\mathrm{C}^{-1},\\;\\mathrm{NOCT}=${params.era5.noct}^{\\circ}\\mathrm{C},\\;\\mathrm{PR}=${params.era5.performanceRatio.toFixed(2)}`}
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="space-y-2 bg-slate-950/60 border border-slate-800/80 rounded-md p-3.5">
+                  <div className="text-[11px] uppercase tracking-wider font-semibold text-sky-400">
+                    Piecewise Cubic Wind &amp; NOCT Solar PV Models
+                  </div>
+                  <MathFormula
+                    display
+                    tex={`\\mathrm{CF}_{\\mathrm{wind}}(v) = \\begin{cases} 0, & v < v_{\\mathrm{cut\\text{-}in}} \\text{ or } v > v_{\\mathrm{cut\\text{-}out}} \\\\ \\dfrac{v^{3} - ${params.era5.vCutIn.toFixed(1)}^{3}}{${params.era5.vRated.toFixed(1)}^{3} - ${params.era5.vCutIn.toFixed(1)}^{3}}, & v_{\\mathrm{cut\\text{-}in}} \\le v < v_{\\mathrm{rated}} \\\\ 1, & v_{\\mathrm{rated}} \\le v \\le v_{\\mathrm{cut\\text{-}out}} \\end{cases}`}
+                  />
+                  <MathFormula
+                    display
+                    tex={`T_{\\mathrm{cell}} = T_{\\mathrm{amb}} + \\frac{\\mathrm{NOCT} - 20}{8.0 \\times 10^{2}}\\,G, \\quad \\mathrm{CF}_{\\mathrm{solar}} = \\mathrm{PR}\\cdot\\frac{G}{1.0 \\times 10^{3}}\\left[1 + \\gamma_T(T_{\\mathrm{cell}} - 25)\\right]`}
+                  />
+                </div>
+                <div className="space-y-2 bg-slate-950/60 border border-slate-800/80 rounded-md p-3.5">
+                  <div className="text-[11px] uppercase tracking-wider font-semibold text-emerald-400">
+                    Hourly Marginal vs. Annual-Average Carbon Accounting
+                  </div>
+                  <MathFormula
+                    display
+                    tex={`E_{\\mathrm{MEF}} = 10^{-3}\\sum_{h=0}^{23} L_h\\,\\mathrm{MEF}_h = ${sim.addedLoadMarginalTonnesCo2.toFixed(1)}\\;\\mathrm{tCO_2\\,day^{-1}}`}
+                  />
+                  <MathFormula
+                    display
+                    tex={`\\Delta_{\\mathrm{MEF/AEF}} = \\frac{E_{\\mathrm{MEF}} - E_{\\mathrm{AEF}}}{E_{\\mathrm{AEF}}} \\times 10^{2}\\% = ${sim.distortionPct >= 0 ? '+' : ''}${sim.distortionPct.toFixed(1)}\\%`}
+                  />
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* 4-Column Marginal vs Average Carbon Footprint Strip */}
           <section className="bg-white border border-slate-200 rounded-lg p-5">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
@@ -286,10 +357,13 @@ export function HourlyGridLab({
                   <span className="text-2xl font-bold font-mono tabular-nums text-slate-950">
                     {sim.addedLoadMarginalTonnesCo2.toFixed(1)}
                   </span>
-                  <span className="text-xs font-mono text-slate-400">tCO₂/day</span>
+                  <span className="text-xs text-slate-400">
+                    <MathFormula tex="\mathrm{tCO_2\,day^{-1}}" />
+                  </span>
                 </div>
                 <div className="text-xs font-mono text-slate-500">
-                  Mean MEF {sim.avgMefGCo2Kwh.toFixed(0)} gCO₂/kWh
+                  Mean <MathFormula tex="\mathrm{MEF}" /> {sim.avgMefGCo2Kwh.toFixed(0)}{' '}
+                  <MathFormula tex="\mathrm{gCO_2\,kWh^{-1}}" />
                 </div>
               </div>
 
@@ -299,10 +373,13 @@ export function HourlyGridLab({
                   <span className="text-2xl font-bold font-mono tabular-nums text-slate-700">
                     {sim.addedLoadAverageTonnesCo2.toFixed(1)}
                   </span>
-                  <span className="text-xs font-mono text-slate-400">tCO₂/day</span>
+                  <span className="text-xs text-slate-400">
+                    <MathFormula tex="\mathrm{tCO_2\,day^{-1}}" />
+                  </span>
                 </div>
                 <div className="text-xs font-mono text-slate-500">
-                  Mean AEF {sim.avgAefGCo2Kwh.toFixed(0)} gCO₂/kWh
+                  Mean <MathFormula tex="\mathrm{AEF}" /> {sim.avgAefGCo2Kwh.toFixed(0)}{' '}
+                  <MathFormula tex="\mathrm{gCO_2\,kWh^{-1}}" />
                 </div>
               </div>
 
@@ -335,7 +412,8 @@ export function HourlyGridLab({
                   <span className="text-xs font-mono text-slate-400">hrs / 24h</span>
                 </div>
                 <div className="text-xs font-mono text-slate-500">
-                  CF_wind {(sim.meanCfWind * 100).toFixed(1)}% · CF_solar {(sim.meanCfSolar * 100).toFixed(1)}%
+                  <MathFormula tex={`\\mathrm{CF}_{\\mathrm{wind}}=${(sim.meanCfWind * 100).toFixed(1)}\\%`} /> ·{' '}
+                  <MathFormula tex={`\\mathrm{CF}_{\\mathrm{solar}}=${(sim.meanCfSolar * 100).toFixed(1)}\\%`} />
                 </div>
               </div>
             </div>
@@ -349,7 +427,9 @@ export function HourlyGridLab({
                   Hourly Marginal (MEF) vs. Average (AEF) Grid Carbon Intensity — {country.name}
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Shaded rose intervals indicate Dunkelflaute hours (cf_wind &lt; 5% and cf_solar &lt; 5%).
+                  Shaded rose intervals indicate Dunkelflaute hours (
+                  <MathFormula tex="\mathrm{CF}_{\mathrm{wind}} < 5\% \;\land\; \mathrm{CF}_{\mathrm{solar}} < 5\%" />
+                  ).
                 </p>
               </div>
               <div className="text-xs font-mono text-slate-500">
@@ -440,7 +520,7 @@ export function HourlyGridLab({
             <section className="bg-white border border-slate-200 rounded-lg p-5">
               <div className="mb-3">
                 <h2 className="text-sm font-semibold text-slate-950">
-                  ERA5 Gridded Capacity Factors (cf_wind, cf_solar)
+                  ERA5 Gridded Capacity Factors (<MathFormula tex="\mathrm{CF}_{\mathrm{wind}},\,\mathrm{CF}_{\mathrm{solar}}" />)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Computed via piecewise cubic wind curve &amp; NOCT thermal PV derating.
@@ -509,7 +589,7 @@ function PhysicsSlider({
   display,
   onChange,
 }: {
-  label: string;
+  label: ReactNode;
   value: number;
   min: number;
   max: number;

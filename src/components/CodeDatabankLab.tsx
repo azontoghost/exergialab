@@ -13,6 +13,7 @@ import type {
   ModelParameters,
   MonteCarloCountrySummary,
 } from '../types/energy';
+import { MathFormula } from './MathFormula';
 
 interface CodeDatabankLabProps {
   params: ModelParameters;
@@ -207,7 +208,11 @@ export function CodeDatabankLab({ params, results, mcSummaries }: CodeDatabankLa
         </div>
 
         <div className="text-xs font-mono text-slate-500 hidden sm:block">
-          Synced parameters: w=({params.w1Fossil.toFixed(1)}, {params.w2Mineral.toFixed(1)}, {params.w3Flex.toFixed(1)}) · SCC=${params.sccUsdPerTonne}/t · ERA5 {params.era5.turbineModel}
+          Synced parameters:{' '}
+          <MathFormula
+            tex={`\\mathbf{w} = (${params.w1Fossil.toFixed(1)},\\,${params.w2Mineral.toFixed(1)},\\,${params.w3Flex.toFixed(1)})`}
+          />{' '}
+          · <MathFormula tex={`\\tau_{\\mathrm{CO}_2} = \\$${params.sccUsdPerTonne}\\,\\mathrm{t}^{-1}`} /> · ERA5 {params.era5.turbineModel}
         </div>
       </div>
 

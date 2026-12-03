@@ -14,6 +14,7 @@ import {
   YAxis,
 } from 'recharts';
 import type { LiveEmpiricalBundle, LiveEconomyRow, RegionGroup } from '../types/energy';
+import { MathFormula, toSciTex } from './MathFormula';
 
 interface WarGameLabProps {
   selectedIso: string;
@@ -41,6 +42,7 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
   const [loadArchetype, setLoadArchetype] = useState<
     'AI_DataCenter_24x7' | 'EV_Evening_Peak' | 'Green_H2_Flexible'
   >('AI_DataCenter_24x7');
+  const [showEquations, setShowEquations] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -200,14 +202,22 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
           </h1>
           <p className="text-xs text-slate-600 mt-1">
             Backed directly by {bundle.metadata.economies_total} ISO-3 economies (
-            {bundle.metadata.sovereign_tier_count} sovereign-tier ≥1M pop &amp; ≥80% observed),{' '}
+            {bundle.metadata.sovereign_tier_count} sovereign-tier{' '}
+            <MathFormula tex="\ge 10^{6}" /> pop &amp; <MathFormula tex="\ge 80\%" /> observed),{' '}
             {bundle.metadata.mrio_regions}-region Exergy MRIO + SDA, {bundle.metadata.era5_zones} Copernicus ERA5 hourly zones, and{' '}
-            {bundle.metadata.bayesian.n_channels}-channel Bayesian harmonization (max R̂ ={' '}
-            {bundle.metadata.bayesian.max_rhat}).
+            {bundle.metadata.bayesian.n_channels}-channel Bayesian harmonization (
+            <MathFormula tex={`\\max \\widehat{R} = ${bundle.metadata.bayesian.max_rhat}`} />).
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowEquations((s) => !s)}
+            className="px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
+          >
+            {showEquations ? 'Hide War-Game Equations' : 'Inspect Equations'}
+          </button>
           <button
             type="button"
             onClick={() => setSovereignOnly((v) => !v)}
@@ -230,6 +240,47 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
           </button>
         </div>
       </div>
+
+      {showEquations && (
+        <section className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div className="text-slate-200 font-semibold">
+              Compound Shock Perturbation &amp; Mineral–EROI Feedback Equations
+            </div>
+            <div className="text-[11px] text-slate-400">
+              Live sliders · <MathFormula tex={`\\delta_{\\mathrm{H}}=${(hormuzClosurePct / 100).toFixed(2)},\\;\\delta_{\\mathrm{min}}=${(mineralEmbargoPct / 100).toFixed(2)},\\;r_{\\mathrm{rec}}=${(recyclingRatePct / 100).toFixed(2)},\\;g=${copperOreGradePct.toFixed(2)}\\%`} />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="space-y-2 bg-slate-950/60 border border-slate-800/80 rounded-md p-3.5">
+              <div className="text-[11px] uppercase tracking-wider font-semibold text-sky-400">
+                Shock-Perturbed DE-ESI Pillars
+              </div>
+              <MathFormula
+                display
+                tex={`S_{\\mathrm{fos}}' = S_{\\mathrm{fos}}\\,e^{-0.42\\,\\delta_{\\mathrm{H}}\\,\\mathrm{IDR}_{\\mathrm{fos}}}, \\quad S_{\\mathrm{min}}' = S_{\\mathrm{min}}\\,e^{-0.55\\,\\delta_{\\mathrm{min}}(0.4 + 0.6\\,r_{\\mathrm{ren}}) + 0.35\\,\\Delta r_{\\mathrm{rec}}}`}
+              />
+              <MathFormula
+                display
+                tex={`S_{\\mathrm{flex}}' = S_{\\mathrm{flex}}\\,e^{-0.38\\,\\delta_{\\mathrm{dunk}}(0.35 + \\phi_{\\mathrm{dunk}})}, \\qquad \\mathrm{DE\\text{-}ESI}' = \\left(S_{\\mathrm{fos}}'\\cdot S_{\\mathrm{min}}'\\cdot S_{\\mathrm{flex}}'\\right)^{1/3}`}
+              />
+            </div>
+            <div className="space-y-2 bg-slate-950/60 border border-slate-800/80 rounded-md p-3.5">
+              <div className="text-[11px] uppercase tracking-wider font-semibold text-emerald-400">
+                Ore-Grade Degradation &amp; Circular Recycling EROI Feedback
+              </div>
+              <MathFormula
+                display
+                tex={`\\mathrm{EROI}_{\\mathrm{PV}}(g, r_{\\mathrm{rec}}) = \\left[${toSciTex(0.046, 2)}\\left(1 + 0.357\\left(\\frac{g_0}{g} - 1\\right)\\right)(1 - 0.65\\,r_{\\mathrm{rec}}) + ${toSciTex(0.014, 2)}\\right]^{-1}`}
+              />
+              <MathFormula
+                display
+                tex={`\\Delta X^{\\mathrm{cons}}_{2005\\to 2024} = \\Delta X_{\\mathrm{int}} + \\Delta X_{\\mathrm{str}} + \\Delta X_{\\mathrm{dem}}`}
+              />
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* War-Game Controls + Live Rank Shifts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -402,7 +453,9 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
                   <th className="py-2 px-3">#</th>
                   <th className="py-2 px-3">Economy</th>
                   <th className="py-2 px-3 text-right">Sim DE-ESI</th>
-                  <th className="py-2 px-3 text-right">Δ Shock</th>
+                  <th className="py-2 px-3 text-right">
+                    <MathFormula tex="\Delta\,\mathrm{Shock}" />
+                  </th>
                   <th className="py-2 px-3 text-right">SJ-ESI</th>
                   <th className="py-2 px-3 text-right">TPES (95% CI, EJ)</th>
                   <th className="py-2 px-3">SAIDI Source</th>
@@ -500,7 +553,7 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
             >
               <option value="AI_DataCenter_24x7">24/7 AI Data Center</option>
               <option value="EV_Evening_Peak">EV Evening Peak</option>
-              <option value="Green_H2_Flexible">Flexible Green H2</option>
+              <option value="Green_H2_Flexible">Flexible Green H₂</option>
             </select>
           </div>
           <div className="h-64">
@@ -532,8 +585,11 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
             Quasi-Experimental Causal Identification (Event Study &amp; Staggered DiD)
           </h3>
           <p className="text-xs text-slate-600 mt-0.5 mb-3">
-            2022 Energy-Shock event study (high vs. low pre-2022 fossil IDR, ref = 2021) alongside Sun &amp; Abraham (2021) Carbon-Pricing ATT ={' '}
-            <strong className="text-emerald-700">+{sunabAtt.toFixed(4)}</strong> (SE = {sunabSe.toFixed(4)}).
+            2022 Energy-Shock event study (high vs. low pre-2022 fossil <MathFormula tex="\mathrm{IDR}" />, ref = 2021) alongside Sun &amp; Abraham (2021) Carbon-Pricing{' '}
+            <strong className="text-emerald-700">
+              <MathFormula tex={`\\mathrm{ATT} = +${toSciTex(sunabAtt, 2)}`} />
+            </strong>{' '}
+            (<MathFormula tex={`\\mathrm{SE} = ${toSciTex(sunabSe, 2)}`} />).
           </p>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -557,7 +613,9 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
             Structural Decomposition Analysis (SDA, 2005–2024 Embodied Exergy Change)
           </h3>
           <p className="text-xs text-slate-600 mt-0.5 mb-3">
-            Exact Dietzenbacher–Los polar decomposition of consumption exergy change (EJ) into intensity, trade-structure, and final-demand effects.
+            Exact Dietzenbacher–Los polar decomposition{' '}
+            <MathFormula tex="\Delta X = \Delta X_{\mathrm{int}} + \Delta X_{\mathrm{str}} + \Delta X_{\mathrm{dem}}" />{' '}
+            of consumption exergy change (EJ) into intensity, trade-structure, and final-demand effects.
           </p>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">

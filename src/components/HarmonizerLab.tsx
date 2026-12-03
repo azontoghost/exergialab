@@ -17,6 +17,7 @@ import type {
   CountryEnergyProfile,
   DatasetCrosswalkItem,
 } from '../types/energy';
+import { MathFormula } from './MathFormula';
 
 interface HarmonizerLabProps {
   countries: CountryEnergyProfile[];
@@ -44,6 +45,7 @@ export function HarmonizerLab({
   const [pillarFilter, setPillarFilter] = useState<CrosswalkFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [territoryFilter, setTerritoryFilter] = useState('');
+  const [showBayesEq, setShowBayesEq] = useState(false);
 
   const sortedCountries = useMemo(
     () => [...countries].sort((a, b) => a.name.localeCompare(b.name)),
@@ -122,8 +124,56 @@ export function HarmonizerLab({
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            onClick={() => setShowBayesEq((s) => !s)}
+            className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {showBayesEq ? 'Hide Bayesian Equations' : 'Inspect Bayesian Equations'}
+          </button>
         </div>
       </div>
+
+      {showBayesEq && (
+        <section className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div className="text-slate-200 font-semibold">
+              Hierarchical Bayesian Measurement-Error Assimilation — {selectedCountry.name} ({selectedCountry.iso3})
+            </div>
+            <div className="text-[11px] text-slate-400">
+              5-channel conjugate precision weighting · DerSimonian–Laird between-source dispersion
+            </div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="space-y-2 bg-slate-950/60 border border-slate-800/80 rounded-md p-3.5">
+              <div className="text-[11px] uppercase tracking-wider font-semibold text-sky-400">
+                Precision-Weighted Posterior Mean
+              </div>
+              <MathFormula
+                display
+                tex={`y_{i,k} \\sim \\mathcal{N}\\!\\left(\\theta_i,\\,\\sigma_{i,k}^{2}\\right), \\qquad \\tau_{i,k} = \\sigma_{i,k}^{-2}`}
+              />
+              <MathFormula
+                display
+                tex={`\\hat{\\mu}^{\\mathrm{post}}_{i} = \\frac{\\sum_{k=1}^{5} \\tau_{i,k}\\,y_{i,k}}{\\sum_{k=1}^{5} \\tau_{i,k}} = ${selectedBayes.posteriorMeanEj.toFixed(2)}\\;\\mathrm{EJ}`}
+              />
+            </div>
+            <div className="space-y-2 bg-slate-950/60 border border-slate-800/80 rounded-md p-3.5">
+              <div className="text-[11px] uppercase tracking-wider font-semibold text-emerald-400">
+                95% Posterior Credible Interval &amp; Relative Uncertainty
+              </div>
+              <MathFormula
+                display
+                tex={`\\sigma^{\\mathrm{post}}_{i} = \\sqrt{\\left(\\sum_{k=1}^{5}\\tau_{i,k}\\right)^{-1} + 0.28\\,\\hat{s}_{\\mathrm{between}}^{2}} = ${selectedBayes.posteriorSdEj.toFixed(3)}\\;\\mathrm{EJ}`}
+              />
+              <MathFormula
+                display
+                tex={`\\mathrm{CI}_{95\\%} = \\hat{\\mu}^{\\mathrm{post}}_{i} \\pm 1.96\\,\\sigma^{\\mathrm{post}}_{i} = \\left[${selectedBayes.ciLowEj.toFixed(2)},\\,${selectedBayes.ciHighEj.toFixed(2)}\\right]\\;\\mathrm{EJ}\\;\\;(\\pm ${selectedBayes.relativeUncertaintyPct.toFixed(1)}\\%)`}
+              />
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Top Grid: Selected Country Multi-Source Assimilation + Global 95% Credible Interval Uncertainty */}
       <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-6">
@@ -322,8 +372,12 @@ export function HarmonizerLab({
             <tbody className="divide-y divide-slate-100">
               {filteredCrosswalk.map((row) => (
                 <tr key={row.variable} className="hover:bg-slate-50 align-top">
-                  <td className="py-3 px-4 font-mono text-blue-800 font-medium whitespace-nowrap">
-                    {row.variable}
+                  <td className="py-3 px-4 text-blue-800 font-medium whitespace-nowrap">
+                    {row.variableTex ? (
+                      <MathFormula tex={row.variableTex} />
+                    ) : (
+                      <span className="font-mono">{row.variable}</span>
+                    )}
                     <div className="text-[11px] font-sans text-slate-400 font-normal mt-0.5">
                       {row.pillar}
                     </div>

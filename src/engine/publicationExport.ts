@@ -66,7 +66,7 @@ export function buildPublicationSvg(
   </g>
   <line x1="28" y1="${canvasH - 36}" x2="${canvasW - 28}" y2="${canvasH - 36}" stroke="#e2e8f0" stroke-width="1" />
   <text x="28" y="${canvasH - 16}" font-size="10.5" font-family="'IBM Plex Mono',monospace" fill="#64748b">
-    Source: ExergiaLab (2026) · doi:10.5281/zenodo.24768655 · 180mm Journal Format · Scenario: ${params.shockScenario} · SCC=$${params.sccUsdPerTonne}/tCO2 · BibTeX in SVG metadata
+    Source: ExergiaLab (2026) · doi:10.5281/zenodo.24768655 · 180mm Journal Format · Scenario: ${params.shockScenario} · τ<tspan dy="2" font-size="8">CO₂</tspan><tspan dy="-2">=$${params.sccUsdPerTonne}/tCO₂</tspan> · BibTeX in SVG metadata
   </text>
 </svg>`;
 }
@@ -239,12 +239,12 @@ export function buildCountryScorecardSvg(
   params: ModelParameters
 ): string {
   const pillars = [
-    { label: 'Fossil Security (S_fos)', val: r.sFossil, color: '#1d4ed8' },
-    { label: 'Mineral Security (S_min)', val: r.sMineral, color: '#0f766e' },
-    { label: 'Grid Flexibility (S_flex)', val: r.sFlex, color: '#334155' },
-    { label: 'Safe Boundary (E_safe)', val: r.eSafe, color: '#15803d' },
-    { label: 'Energy Justice (J_just)', val: r.jJust, color: '#d97706' },
-    { label: 'True-Cost Eff. (T_tca)', val: r.tTca, color: '#be123c' },
+    { name: 'Fossil Security', sym: 'S', sub: 'fos', val: r.sFossil, color: '#1d4ed8' },
+    { name: 'Mineral Security', sym: 'S', sub: 'min', val: r.sMineral, color: '#0f766e' },
+    { name: 'Grid Flexibility', sym: 'S', sub: 'flex', val: r.sFlex, color: '#334155' },
+    { name: 'Safe Boundary', sym: 'E', sub: 'safe', val: r.eSafe, color: '#15803d' },
+    { name: 'Energy Justice', sym: 'J', sub: 'just', val: r.jJust, color: '#d97706' },
+    { name: 'True-Cost Eff.', sym: 'T', sub: 'tca', val: r.tTca, color: '#be123c' },
   ];
 
   const barsSvg = pillars
@@ -252,7 +252,7 @@ export function buildCountryScorecardSvg(
       const y = 178 + i * 28;
       const barW = Math.round(p.val * 240);
       return `
-  <text x="24" y="${y + 12}" font-size="11" fill="#334155">${p.label}</text>
+  <text x="24" y="${y + 12}" font-size="11" fill="#334155">${p.name} (<tspan font-family="Georgia,serif" font-style="italic">${p.sym}</tspan><tspan dy="2.5" font-size="8" font-family="Georgia,serif">${p.sub}</tspan><tspan dy="-2.5">)</tspan></text>
   <rect x="195" y="${y + 2}" width="240" height="12" rx="2" fill="#f1f5f9" />
   <rect x="195" y="${y + 2}" width="${barW}" height="12" rx="2" fill="${p.color}" />
   <text x="445" y="${y + 12}" font-size="11" font-family="'IBM Plex Mono',monospace" font-weight="600" fill="#0f172a">${(p.val * 100).toFixed(1)}</text>`;
@@ -288,7 +288,7 @@ export function buildCountryScorecardSvg(
   <line x1="24" y1="158" x2="496" y2="158" stroke="#e2e8f0" />
   ${barsSvg}
   <line x1="24" y1="354" x2="496" y2="354" stroke="#e2e8f0" />
-  <text x="24" y="375" font-size="10" font-family="'IBM Plex Mono',monospace" fill="#64748b">ExergiaLab Open Databank · SCC=$${params.sccUsdPerTonne}/tCO2 · SAIDI ${r.saidiHours.toFixed(2)} h/yr</text>
+  <text x="24" y="375" font-size="10" font-family="'IBM Plex Mono',monospace" fill="#64748b">ExergiaLab Open Databank · SCC=$${params.sccUsdPerTonne}/tCO₂ · SAIDI ${r.saidiHours.toFixed(2)} h/yr</text>
 </svg>`;
 }
 

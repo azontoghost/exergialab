@@ -453,3 +453,19 @@ input[type="range"].sci-slider::-moz-range-thumb {
 .dark .svg-median-dot {
   stroke: #0d1422;
 }
+
+/* Publication-grade KaTeX scientific notation harmonization */
+.math-formula .katex {
+  font-size: 1.05em;
+  line-height: 1.2;
+}
+
+.math-formula .katex-display {
+  margin: 0.35em 0;
+  text-align: left;
+}
+
+.math-formula .katex-display > .katex {
+  font-size: 1.08em;
+}
+

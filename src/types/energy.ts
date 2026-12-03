@@ -251,6 +251,7 @@ export interface HourlySimulationSummary {
 export interface DatasetCrosswalkItem {
   pillar: 'Exergy MRIO & EROI' | 'DE-ESI Security' | 'SJ-ESI Sustainability' | 'Bayesian Harmonizer';
   variable: string;
+  variableTex?: string;
   description: string;
   primaryDatasets: string;
   granularity: string;

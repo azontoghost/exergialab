@@ -1845,6 +1845,7 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'Exergy MRIO & EROI',
     variable: 'Z_t, y_t, x_t, A_t',
+    variableTex: '\\mathbf{Z}_t,\\;\\mathbf{y}_t,\\;\\mathbf{x}_t,\\;\\mathbf{A}_t',
     description: 'Inter-industry transactions, final demand, total output, technical coefficients',
     primaryDatasets: 'GLORIA (164 regions, 97 sectors, 1990–2024) & EXIOBASE 3 (v3.9.4 / v3.10 Parquet)',
     granularity: 'Annual; CSV / Parquet',
@@ -1854,6 +1855,7 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'Exergy MRIO & EROI',
     variable: 'e_{f,t}, k^{capex}_{r,g,t}',
+    variableTex: '\\mathbf{e}_{f,t},\\;\\mathbf{k}^{\\mathrm{capex}}_{r,g,t}',
     description: 'Direct energy carrier intensity & energy sector capital infrastructure matrix',
     primaryDatasets: 'EXIOBASE 3 energy/F.txt & Auxiliary Capital Use Matrices (v3.8.2 coeff.)',
     granularity: 'Annual; TJ / M€ & capital flows',
@@ -1863,6 +1865,7 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'Exergy MRIO & EROI',
     variable: 'E^{out}, E^{dir}, phi_f',
+    variableTex: 'E^{\\mathrm{out}},\\;E^{\\mathrm{dir}},\\;\\varphi_f',
     description: 'Gross generation output, own-use energy, Carnot thermodynamic quality constants',
     primaryDatasets: 'Ember Yearly Electricity Data (200+ geos, July 2026 schema) + UN Energy',
     granularity: 'Monthly / Annual; GWh & TJ',
@@ -1872,6 +1875,7 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'DE-ESI Security',
     variable: 'M_{r->s,f,t}, IDR_{s,f,t}',
+    variableTex: 'M_{r\\to s,f,t},\\;\\mathrm{IDR}_{s,f,t}',
     description: 'Bilateral fossil fuel imports (HS Ch. 27: oil, gas/LNG, coal) & dependency ratio',
     primaryDatasets: 'UN Comtrade API (JSON/Parquet)',
     granularity: 'Monthly / Annual bilateral',
@@ -1881,6 +1885,7 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'DE-ESI Security',
     variable: 'M_{r->s,m,t}, IDR_{s,m,t}',
+    variableTex: 'M_{r\\to s,m,t},\\;\\mathrm{IDR}_{s,m,t}',
     description: 'Bilateral critical mineral & clean-tech trade (Li, Co, Cu, graphite, polysilicon, REEs)',
     primaryDatasets: 'UNCTAD Data Hub CriticalMinerals_TradeByPart + UN Comtrade HS 25/26/28/81/8541',
     granularity: 'Annual bilateral analytical tables',
@@ -1890,6 +1895,7 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'DE-ESI Security',
     variable: 'rho_{r,s,t}',
+    variableTex: '\\rho_{r,s,t}',
     description: 'Bilateral geopolitical stability & maritime chokepoint routing exposure',
     primaryDatasets: 'World Bank WGI (Political Stability) + IMF PortWatch Chokepoint Transit',
     granularity: 'Annual / Daily API',
@@ -1899,6 +1905,7 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'DE-ESI Security',
     variable: 'C^{disp}, C^{stor}, C^{inter}, D^{peak}, SAIDI',
+    variableTex: 'C^{\\mathrm{disp}},\\;C^{\\mathrm{stor}},\\;C^{\\mathrm{inter}},\\;D^{\\mathrm{peak}},\\;\\mathrm{SAIDI}',
     description: 'Firm dispatchable, storage, interconnectors, peak load & grid interruption duration',
     primaryDatasets: 'ENTSO-E Transparency & Factsheet, EIA-861, Ember, CEER, World Bank B-READY',
     granularity: 'Hourly / Annual CSV',
@@ -1908,6 +1915,7 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'SJ-ESI Sustainability',
     variable: 'D_{s,h,t}, MEF_{s,b,h,t}, cf_wind, cf_solar',
+    variableTex: 'D_{s,h,t},\\;\\mathrm{MEF}_{s,b,h,t},\\;\\mathrm{CF}_{\\mathrm{wind}},\\;\\mathrm{CF}_{\\mathrm{solar}}',
     description: 'Hourly load, marginal emission/stressor factors & gridded solar/wind capacity factors',
     primaryDatasets: 'Copernicus ERA5 (0.25° u100, v100, ssrd, t2m) + ENTSO-E + Ember per-source EF',
     granularity: 'Hourly 8,760h NetCDF / Parquet',
@@ -1917,7 +1925,8 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'SJ-ESI Sustainability',
     variable: 'Acc_{s,t}, E^{exp}/I_h',
-    description: 'Universal electricity & clean cooking access; household energy budget share (<=10%)',
+    variableTex: '\\mathrm{Acc}_{s,t},\\;\\dfrac{E^{\\mathrm{exp}}}{I_h}',
+    description: 'Universal electricity & clean cooking access; household energy budget share (≤ 10%)',
     primaryDatasets: 'World Bank WDI (EG.ELC.ACCS.ZS, EG.CFT.ACCS.ZS) + LSMS-ISA + Eurostat HBS',
     granularity: 'Annual / Survey microdata (.dta)',
     licenseNote: 'CC-BY-4.0 / Microdata DUA',
@@ -1926,8 +1935,9 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'SJ-ESI Sustainability',
     variable: 'P^{mkt}_{s,t}, tau_{b,t}',
-    description: 'Retail energy tariffs & marginal shadow prices (SCC, PM2.5 VSLY mortality, water)',
-    primaryDatasets: 'World Bank ICP, Eurostat, US EPA / RFF SCC, WHO / GBD PM2.5 DALYs',
+    variableTex: 'P^{\\mathrm{mkt}}_{s,t},\\;\\tau_{b,t}',
+    description: 'Retail energy tariffs & marginal shadow prices (SCC, PM₂.₅ VSLY mortality, water)',
+    primaryDatasets: 'World Bank ICP, Eurostat, US EPA / RFF SCC, WHO / GBD PM₂.₅ DALYs',
     granularity: 'Annual reference tables',
     licenseNote: 'Public / Academic Open',
     spatialKey: 'iso3_code (const. 2021 USD PPP)',
@@ -1935,8 +1945,9 @@ export const MASTER_DATASET_CROSSWALK: DatasetCrosswalkItem[] = [
   {
     pillar: 'Bayesian Harmonizer',
     variable: 'TPES^{post}_{s,t} [95% CI]',
+    variableTex: '\\mathrm{TPES}^{\\mathrm{post}}_{s,t}\\;[95\\%\\,\\mathrm{CI}]',
     description: 'Multi-source energy balance assimilation with satellite proxies for informal biomass/flaring',
-    primaryDatasets: 'IEA Balances, UN Energy, Ember, NASA VIIRS NTL, Sentinel-5P NO2/CH4 & World Bank GGFR',
+    primaryDatasets: 'IEA Balances, UN Energy, Ember, NASA VIIRS NTL, Sentinel-5P NO₂/CH₄ & World Bank GGFR',
     granularity: 'Annual / Subnational raster -> Parquet',
     licenseNote: 'Mixed Open Satellite + Harmonized Balances',
     spatialKey: 'iso3_code + ADM1 grid',

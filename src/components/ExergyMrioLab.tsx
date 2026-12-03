@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   Bar,
   BarChart,
@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { computeDynamicEroi, computeExergyMrio } from '../engine/mathEngine';
 import type { ConservationAuditResult, ModelParameters } from '../types/energy';
+import { MathFormula, toSciTex } from './MathFormula';
 
 interface ExergyMrioLabProps {
   params: ModelParameters;
@@ -25,6 +26,7 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
   const [solarCf, setSolarCf] = useState(0.21);
   const [windCf, setWindCf] = useState(0.36);
   const [hoveredCell, setHoveredCell] = useState<{ r: number; s: number } | null>(null);
+  const [showEquations, setShowEquations] = useState(false);
 
   const mrio = useMemo(
     () => computeExergyMrio(params, useExergyWeighting),
@@ -60,7 +62,8 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200">
         <div className="space-y-1 max-w-3xl">
           <p className="text-xs font-medium text-slate-500">
-            Leontief Matrix Inversion L_t = (I − A_t)⁻¹ · Carnot Quality Weighting φ_f · Dynamic System-Level EROI
+            Leontief Matrix Inversion <MathFormula tex="\mathbf{L}_t = (\mathbf{I} - \mathbf{A}_t)^{-1}" /> · Carnot Quality Weighting{' '}
+            <MathFormula tex="\varphi_f" /> · Dynamic System-Level <MathFormula tex="\mathrm{EROI}" />
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 text-balance">
             Exergy-Weighted Embodied Energy MRIO &amp; Net Energy Engine
@@ -78,7 +81,7 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
                 : 'text-slate-600 hover:text-slate-950'
             }`}
           >
-            Exergy-Weighted (Useful Work φ_f)
+            Exergy-Weighted (Useful Work <MathFormula tex="\varphi_f" />)
           </button>
           <button
             type="button"
@@ -102,7 +105,8 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
               Automated Conservation-Law &amp; Reconciliation Audit (pytest / testthat CI Invariants)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Verified continuously against the active Carnot quality factors φ_f and global technical-coefficient matrix A_t.
+              Verified continuously against the active Carnot quality factors <MathFormula tex="\varphi_f" /> and global technical-coefficient matrix{' '}
+              <MathFormula tex="\mathbf{A}_t" />.
             </p>
           </div>
           <span
@@ -117,23 +121,27 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           <div className="space-y-1">
             <div className="text-slate-500">Global Net Embodied Exergy</div>
-            <div className="flex items-baseline justify-between gap-2 font-mono tabular-nums">
+            <div className="flex items-baseline justify-between gap-2 tabular-nums">
               <span className="font-semibold text-slate-950">
-                |∑ NetExp| = {audit.netEmbodiedBalanceResidualEj.toFixed(6)} EJ
+                <MathFormula
+                  tex={`\\left|\\sum_{r}\\mathrm{NetExp}_r\\right| = ${toSciTex(audit.netEmbodiedBalanceResidualEj, 2)}\\;\\mathrm{EJ}`}
+                />
               </span>
-              <span className={audit.netBalancePassed ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold'}>
+              <span className={`font-mono ${audit.netBalancePassed ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold'}`}>
                 {audit.netBalancePassed ? '✓ PASS' : '✖ FAIL'}
               </span>
             </div>
           </div>
 
           <div className="space-y-1">
-            <div className="text-slate-500">Leontief Spectral Radius ρ(A)</div>
-            <div className="flex items-baseline justify-between gap-2 font-mono tabular-nums">
+            <div className="text-slate-500">
+              Leontief Spectral Radius <MathFormula tex="\rho(\mathbf{A})" />
+            </div>
+            <div className="flex items-baseline justify-between gap-2 tabular-nums">
               <span className="font-semibold text-slate-950">
-                ρ(A) = {audit.spectralRadiusA.toFixed(4)} &lt; 1.0
+                <MathFormula tex={`\\rho(\\mathbf{A}) = ${audit.spectralRadiusA.toFixed(4)} < 1.0`} />
               </span>
-              <span className={audit.spectralRadiusPassed ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold'}>
+              <span className={`font-mono ${audit.spectralRadiusPassed ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold'}`}>
                 {audit.spectralRadiusPassed ? '✓ PASS' : '✖ FAIL'}
               </span>
             </div>
@@ -141,9 +149,11 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
 
           <div className="space-y-1">
             <div className="text-slate-500">Hawkins–Simon Condition</div>
-            <div className="flex items-baseline justify-between gap-2 font-mono tabular-nums">
-              <span className="font-semibold text-slate-950">L = (I − A)⁻¹ ≥ 0</span>
-              <span className={audit.leontiefNonNegative ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold'}>
+            <div className="flex items-baseline justify-between gap-2 tabular-nums">
+              <span className="font-semibold text-slate-950">
+                <MathFormula tex="\mathbf{L} = (\mathbf{I} - \mathbf{A})^{-1} \ge \mathbf{0}" />
+              </span>
+              <span className={`font-mono ${audit.leontiefNonNegative ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold'}`}>
                 {audit.leontiefNonNegative ? '✓ PASS' : '✖ FAIL'}
               </span>
             </div>
@@ -151,11 +161,11 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
 
           <div className="space-y-1">
             <div className="text-slate-500">Fossil Carrier Share Bound</div>
-            <div className="flex items-baseline justify-between gap-2 font-mono tabular-nums">
+            <div className="flex items-baseline justify-between gap-2 tabular-nums">
               <span className="font-semibold text-slate-950">
-                max ∑ ω_f = {audit.maxFossilTpesSum.toFixed(3)} ≤ 1.0
+                <MathFormula tex={`\\max_{i}\\sum_{f}\\omega_{i,f} = ${audit.maxFossilTpesSum.toFixed(3)} \\le 1.0`} />
               </span>
-              <span className={audit.fossilSharePassed ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold'}>
+              <span className={`font-mono ${audit.fossilSharePassed ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold'}`}>
                 {audit.fossilSharePassed ? '✓ PASS' : '✖ FAIL'}
               </span>
             </div>
@@ -169,16 +179,21 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
         <aside className="bg-white border border-slate-200 rounded-lg p-5 space-y-5">
           <div>
             <h2 className="text-sm font-semibold text-slate-950">
-              Carnot Exergy Quality Factors (φ_f)
+              Carnot Exergy Quality Factors (<MathFormula tex="\varphi_f" />)
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Weight raw fuel carriers by thermodynamic work potential before computing X^emb = diag(q_t) L_t diag(y_t).
+              Weight raw fuel carriers by thermodynamic work potential before computing{' '}
+              <MathFormula tex="\mathbf{X}^{\mathrm{emb}} = \operatorname{diag}(\mathbf{q}_t)\,\mathbf{L}_t\,\operatorname{diag}(\mathbf{y}_t)" />.
             </p>
           </div>
 
           <div className="space-y-3">
             <ParamSlider
-              label="Electricity (φ_elec)"
+              label={
+                <>
+                  Electricity (<MathFormula tex="\varphi_{\mathrm{elec}}" />)
+                </>
+              }
               value={params.exergyFactors.electricity}
               min={0.9}
               max={1.05}
@@ -192,7 +207,11 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
               }
             />
             <ParamSlider
-              label="Crude Oil / Fuels (φ_oil)"
+              label={
+                <>
+                  Crude Oil / Fuels (<MathFormula tex="\varphi_{\mathrm{oil}}" />)
+                </>
+              }
               value={params.exergyFactors.oil}
               min={0.95}
               max={1.1}
@@ -206,7 +225,11 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
               }
             />
             <ParamSlider
-              label="High-Temp Process Heat (1−T₀/T)"
+              label={
+                <>
+                  High-Temp Process Heat (<MathFormula tex="1 - T_0/T" />)
+                </>
+              }
               value={params.exergyFactors.highTempHeat}
               min={0.35}
               max={0.85}
@@ -220,7 +243,11 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
               }
             />
             <ParamSlider
-              label="Low-Temp Space Heat (1−T₀/T)"
+              label={
+                <>
+                  Low-Temp Space Heat (<MathFormula tex="1 - T_0/T" />)
+                </>
+              }
               value={params.exergyFactors.lowTempHeat}
               min={0.12}
               max={0.5}
@@ -293,10 +320,61 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
               </span>
             </div>
           </div>
+
+          <div className="pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setShowEquations((s) => !s)}
+              className="w-full py-2 px-3 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors cursor-pointer"
+            >
+              {showEquations ? 'Hide Thermodynamic Equations' : 'Inspect Thermodynamic Equations'}
+            </button>
+          </div>
         </aside>
 
         {/* Right Visualization Stage */}
         <div className="space-y-6 min-w-0">
+          {showEquations && (
+            <section className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs space-y-3 border border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <div className="text-slate-200 font-semibold">
+                  Carnot Exergy MRIO &amp; Dynamic System-Level EROI Formulation
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  Live thermodynamic weights · <MathFormula tex={`\\varphi_{\\mathrm{elec}}=${params.exergyFactors.electricity.toFixed(2)},\\;\\varphi_{\\mathrm{oil}}=${params.exergyFactors.oil.toFixed(2)}`} />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="space-y-2 bg-slate-950/60 border border-slate-800/80 rounded-md p-3.5">
+                  <div className="text-[11px] uppercase tracking-wider font-semibold text-sky-400">
+                    Exergy-Weighted Leontief MRIO
+                  </div>
+                  <MathFormula
+                    display
+                    tex={`\\mathbf{q}_t = \\sum_{f} \\varphi_f\\,\\mathbf{e}_{f,t}, \\qquad \\varphi_{\\mathrm{heat}} = 1 - \\frac{T_0}{T}`}
+                  />
+                  <MathFormula
+                    display
+                    tex={`\\mathbf{L}_t = (\\mathbf{I} - \\mathbf{A}_t)^{-1}, \\qquad \\mathbf{X}^{\\mathrm{emb}}_t = \\operatorname{diag}(\\mathbf{q}_t)\\,\\mathbf{L}_t\\,\\operatorname{diag}(\\mathbf{y}_t)`}
+                  />
+                </div>
+                <div className="space-y-2 bg-slate-950/60 border border-slate-800/80 rounded-md p-3.5">
+                  <div className="text-[11px] uppercase tracking-wider font-semibold text-emerald-400">
+                    Dynamic System-Level EROI &amp; Net Yield
+                  </div>
+                  <MathFormula
+                    display
+                    tex={`\\mathrm{EROI}_{r,g,t} = \\frac{E^{\\mathrm{out}}_{r,g,t}}{E^{\\mathrm{dir}}_{r,g,t} + \\mathbf{q}_t^{\\top}\\mathbf{L}_t\\left(\\mathbf{k}^{\\mathrm{capex}}_{r,g,t} + \\mathbf{o}^{\\mathrm{opex}}_{r,g,t}\\right)}`}
+                  />
+                  <MathFormula
+                    display
+                    tex={`\\eta^{\\mathrm{net}}_{r,g,t} = 1 - \\mathrm{EROI}_{r,g,t}^{-1}, \\qquad \\mathrm{Leakage}_r = \\frac{X^{\\mathrm{cons}}_r - X^{\\mathrm{terr}}_r}{X^{\\mathrm{terr}}_r} \\times 10^{2}\\%`}
+                  />
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* Bilateral Embodied Exergy Flow Heatmap + Green Leakage Chart */}
           <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-6">
             {/* Exact Matrix Heatmap */}
@@ -304,10 +382,11 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
               <div className="flex items-start justify-between gap-2 mb-4">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-950">
-                    Bilateral {useExergyWeighting ? 'Embodied Exergy' : 'Raw Enthalpy'} Matrix X^emb (EJ/yr)
+                    Bilateral {useExergyWeighting ? 'Embodied Exergy' : 'Raw Enthalpy'} Matrix{' '}
+                    <MathFormula tex="\mathbf{X}^{\mathrm{emb}}" /> (<MathFormula tex="\mathrm{EJ\,yr^{-1}}" />)
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Rows = Producing Region (r) · Columns = Consuming Final Demand Region (s). Hover cells for exact flow.
+                    Rows = Producing Region (<MathFormula tex="r" />) · Columns = Consuming Final Demand Region (<MathFormula tex="s" />). Hover cells for exact flow.
                   </p>
                 </div>
               </div>
@@ -448,7 +527,8 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-slate-950">
-                  Dynamic System-Level EROI &amp; Net Exergy Yield Ratio (η^net = 1 − EROI⁻¹)
+                  Dynamic System-Level EROI &amp; Net Exergy Yield Ratio (
+                  <MathFormula tex="\eta^{\mathrm{net}} = 1 - \mathrm{EROI}^{-1}" />)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Incorporates amortized upstream embodied exergy of PV, {params.storageHoursForSolar}h LFP batteries, grid steel, and operational fuel extraction.
@@ -501,7 +581,9 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
                     <th className="py-2 px-3 text-right font-semibold">Capex Exergy Share</th>
                     <th className="py-2 px-3 text-right font-semibold">Opex Exergy Share</th>
                     <th className="py-2 px-3 text-right font-semibold">Exergy EROI</th>
-                    <th className="py-2 pl-3 text-right font-semibold">Net Yield η^net</th>
+                    <th className="py-2 pl-3 text-right font-semibold">
+                      Net Yield <MathFormula tex="\eta^{\mathrm{net}}" />
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
@@ -537,7 +619,7 @@ function ParamSlider({
   display,
   onChange,
 }: {
-  label: string;
+  label: ReactNode;
   value: number;
   min: number;
   max: number;

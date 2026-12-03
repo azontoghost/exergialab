@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Bar,
   BarChart,
@@ -48,6 +48,7 @@ import type {
   RegionGroup,
   ShockScenarioId,
 } from '../types/energy';
+import { MathFormula, toSciTex } from './MathFormula';
 import { MonteCarloRankChart } from './MonteCarloRankChart';
 import { PublicationExportModal } from './PublicationExportModal';
 import { QuadrantVectorPlot } from './QuadrantVectorPlot';
@@ -426,7 +427,11 @@ export function IndicesWorkbench({
             <div className="text-slate-600 font-mono">
               Baseline (Hollow): <span className="text-slate-900">{baselineLabel}</span> · Active (Solid):{' '}
               <span className="text-blue-700 font-semibold">
-                {activeShock.shortLabel} (SCC ${params.sccUsdPerTonne}/t, w={params.w1Fossil.toFixed(1)}/{params.w2Mineral.toFixed(1)}/{params.w3Flex.toFixed(1)})
+                {activeShock.shortLabel} (SCC ${params.sccUsdPerTonne}/t,{' '}
+                <MathFormula
+                  tex={`\\mathbf{w} = (${params.w1Fossil.toFixed(1)},\\,${params.w2Mineral.toFixed(1)},\\,${params.w3Flex.toFixed(1)})`}
+                />
+                )
               </span>
               {!hasParameterDivergence && (
                 <span className="font-sans text-amber-700 ml-2">
@@ -487,7 +492,11 @@ export function IndicesWorkbench({
             </h2>
 
             <SliderControl
-              label="Fossil Weight (w₁)"
+              label={
+                <>
+                  Fossil Weight (<MathFormula tex="w_1" />)
+                </>
+              }
               value={params.w1Fossil}
               baselineValue={compareEnabled ? baselineParams?.w1Fossil : undefined}
               min={0.2}
@@ -497,7 +506,11 @@ export function IndicesWorkbench({
               onChange={(v) => onUpdateParams((p) => ({ ...p, w1Fossil: v }))}
             />
             <SliderControl
-              label="Critical Mineral Weight (w₂)"
+              label={
+                <>
+                  Critical Mineral Weight (<MathFormula tex="w_2" />)
+                </>
+              }
               value={params.w2Mineral}
               baselineValue={compareEnabled ? baselineParams?.w2Mineral : undefined}
               min={0.2}
@@ -507,7 +520,11 @@ export function IndicesWorkbench({
               onChange={(v) => onUpdateParams((p) => ({ ...p, w2Mineral: v }))}
             />
             <SliderControl
-              label="Grid Flexibility Weight (w₃)"
+              label={
+                <>
+                  Grid Flexibility Weight (<MathFormula tex="w_3" />)
+                </>
+              }
               value={params.w3Flex}
               baselineValue={compareEnabled ? baselineParams?.w3Flex : undefined}
               min={0.2}
@@ -517,7 +534,11 @@ export function IndicesWorkbench({
               onChange={(v) => onUpdateParams((p) => ({ ...p, w3Flex: v }))}
             />
             <SliderControl
-              label="Adequacy vs Outage Split (λ)"
+              label={
+                <>
+                  Adequacy vs Outage Split (<MathFormula tex="\lambda" />)
+                </>
+              }
               value={params.lambdaFlex}
               baselineValue={compareEnabled ? baselineParams?.lambdaFlex : undefined}
               min={0.1}
@@ -527,7 +548,11 @@ export function IndicesWorkbench({
               onChange={(v) => onUpdateParams((p) => ({ ...p, lambdaFlex: v }))}
             />
             <SliderControl
-              label="SAIDI Outage Decay (κ)"
+              label={
+                <>
+                  SAIDI Outage Decay (<MathFormula tex="\kappa" />)
+                </>
+              }
               value={params.kappaSaidi}
               baselineValue={compareEnabled ? baselineParams?.kappaSaidi : undefined}
               min={0.01}
@@ -544,7 +569,11 @@ export function IndicesWorkbench({
             </h2>
 
             <SliderControl
-              label="Overshoot Penalty Exponent (α)"
+              label={
+                <>
+                  Overshoot Penalty Exponent (<MathFormula tex="\alpha" />)
+                </>
+              }
               value={params.alphaOvershoot}
               baselineValue={compareEnabled ? baselineParams?.alphaOvershoot : undefined}
               min={1.0}
@@ -554,7 +583,11 @@ export function IndicesWorkbench({
               onChange={(v) => onUpdateParams((p) => ({ ...p, alphaOvershoot: v }))}
             />
             <SliderControl
-              label="Access vs Affordability (μ)"
+              label={
+                <>
+                  Access vs Affordability (<MathFormula tex="\mu" />)
+                </>
+              }
               value={params.muAccess}
               baselineValue={compareEnabled ? baselineParams?.muAccess : undefined}
               min={0.2}
@@ -564,7 +597,11 @@ export function IndicesWorkbench({
               onChange={(v) => onUpdateParams((p) => ({ ...p, muAccess: v }))}
             />
             <SliderControl
-              label="Social Cost of Carbon (τ_CO₂)"
+              label={
+                <>
+                  Social Cost of Carbon (<MathFormula tex="\tau_{\mathrm{CO}_2}" />)
+                </>
+              }
               value={params.sccUsdPerTonne}
               baselineValue={compareEnabled ? baselineParams?.sccUsdPerTonne : undefined}
               min={50}
@@ -574,7 +611,11 @@ export function IndicesWorkbench({
               onChange={(v) => onUpdateParams((p) => ({ ...p, sccUsdPerTonne: v }))}
             />
             <SliderControl
-              label="PM₂.₅ Mortality VSLY (τ_PM)"
+              label={
+                <>
+                  <MathFormula tex="\mathrm{PM}_{2.5}" /> Mortality VSLY (<MathFormula tex="\tau_{\mathrm{PM}}" />)
+                </>
+              }
               value={params.pm25ShadowUsdPerKg}
               baselineValue={compareEnabled ? baselineParams?.pm25ShadowUsdPerKg : undefined}
               min={40}
@@ -674,7 +715,7 @@ export function IndicesWorkbench({
                 <KpiCell
                   label="Fossil–Mineral Security Gap"
                   value={`${selectedResult.fossilMineralGap >= 0 ? '+' : ''}${selectedResult.fossilMineralGap.toFixed(3)}`}
-                  unit="S_fos − S_min"
+                  unit={<MathFormula tex="S_{\mathrm{fos}} - S_{\mathrm{min}}" />}
                   delta={
                     compareEnabled && diffGapSelected !== null
                       ? `Δ ${diffGapSelected >= 0 ? '+' : ''}${diffGapSelected.toFixed(3)} vs pinned`
@@ -687,7 +728,11 @@ export function IndicesWorkbench({
                   deltaTone={Math.abs(selectedResult.fossilMineralGap) > 0.15 ? 'warning' : 'neutral'}
                 />
                 <KpiCell
-                  label="True-Cost Efficiency (T_tca)"
+                  label={
+                    <>
+                      True-Cost Efficiency (<MathFormula tex="T_{\mathrm{tca}}" />)
+                    </>
+                  }
                   value={`${(selectedResult.tTca * 100).toFixed(1)}`}
                   unit="%"
                   delta={
@@ -713,37 +758,65 @@ export function IndicesWorkbench({
 
           {/* Optional Live Equation Specification Panel */}
           {showFormulas && selectedResult && (
-            <section className="bg-slate-900 text-slate-100 rounded-lg p-5 font-mono text-xs leading-relaxed space-y-2.5">
-              <div className="text-slate-400 font-sans font-semibold text-xs">
-                Live Parameterized Equations — {selectedResult.name} ({selectedResult.iso3})
+            <section className="bg-slate-900 text-slate-100 rounded-lg p-5 text-xs leading-relaxed space-y-3 border border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <div className="text-slate-200 font-semibold text-xs">
+                  Live Parameterized Scientific Equations — {selectedResult.name} ({selectedResult.iso3})
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  Non-compensatory geometric aggregation · Live substitution
+                </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                <div className="space-y-1.5">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-1">
+                <div className="space-y-2.5 bg-slate-950/60 border border-slate-800/80 rounded-md p-3.5">
+                  <div className="text-[11px] uppercase tracking-wider font-semibold text-sky-400">
+                    Dual-Era Energy Security Index (DE-ESI)
+                  </div>
                   <div className="text-sky-300">
-                    DE-ESI = (S_fos^{params.w1Fossil.toFixed(1)} · S_min^{params.w2Mineral.toFixed(1)} · S_flex^{params.w3Flex.toFixed(1)})^(1/{(params.w1Fossil + params.w2Mineral + params.w3Flex).toFixed(1)}) = {selectedResult.deEsi.toFixed(4)}
+                    <MathFormula
+                      display
+                      tex={`\\mathrm{DE\\text{-}ESI} = \\left(S_{\\mathrm{fos}}^{${params.w1Fossil.toFixed(1)}} \\cdot S_{\\mathrm{min}}^{${params.w2Mineral.toFixed(1)}} \\cdot S_{\\mathrm{flex}}^{${params.w3Flex.toFixed(1)}}\\right)^{\\!\\frac{1}{${(params.w1Fossil + params.w2Mineral + params.w3Flex).toFixed(1)}}} = ${selectedResult.deEsi.toFixed(4)}`}
+                    />
                   </div>
-                  <div className="text-slate-300">
-                    S_fos = exp(−{selectedResult.rFossilTotal.toFixed(3)}) = {selectedResult.sFossil.toFixed(4)}
-                  </div>
-                  <div className="text-slate-300">
-                    S_min = exp(−{selectedResult.rMineralTotal.toFixed(3)}) = {selectedResult.sMineral.toFixed(4)}
-                  </div>
-                  <div className="text-slate-300">
-                    S_flex = ({selectedResult.phiFlexRatio.toFixed(3)})^{params.lambdaFlex.toFixed(2)} · exp(−{params.kappaSaidi.toFixed(3)}·{selectedResult.saidiHours.toFixed(2)})^{ (1 - params.lambdaFlex).toFixed(2) } = {selectedResult.sFlex.toFixed(4)}
+                  <div className="text-slate-200 space-y-1.5 border-t border-slate-800/80 pt-2.5">
+                    <MathFormula
+                      display
+                      tex={`S_{\\mathrm{fos}} = \\exp\\!\\left(-\\sum_{f} \\omega_f \\,\\mathrm{IDR}_f \\sum_{p} s_{f,p}^2 (1 + \\rho_{f,p})\\right) = e^{-${selectedResult.rFossilTotal.toFixed(3)}} = ${selectedResult.sFossil.toFixed(4)}`}
+                    />
+                    <MathFormula
+                      display
+                      tex={`S_{\\mathrm{min}} = \\exp\\!\\left(-\\sum_{m} \\omega_m \\,\\mathrm{IDR}_m \\sum_{p} s_{m,p}^2 (1 + \\rho_{m,p})\\right) = e^{-${selectedResult.rMineralTotal.toFixed(3)}} = ${selectedResult.sMineral.toFixed(4)}`}
+                    />
+                    <MathFormula
+                      display
+                      tex={`S_{\\mathrm{flex}} = \\Phi_{\\mathrm{flex}}^{\\lambda}\\,\\exp\\!\\left(-\\kappa\\,\\mathrm{SAIDI}\\right)^{1-\\lambda} = (${selectedResult.phiFlexRatio.toFixed(3)})^{${params.lambdaFlex.toFixed(2)}} \\cdot e^{-(${toSciTex(params.kappaSaidi, 2)})(${selectedResult.saidiHours.toFixed(2)}) \\cdot ${(1 - params.lambdaFlex).toFixed(2)}} = ${selectedResult.sFlex.toFixed(4)}`}
+                    />
                   </div>
                 </div>
-                <div className="space-y-1.5">
+
+                <div className="space-y-2.5 bg-slate-950/60 border border-slate-800/80 rounded-md p-3.5">
+                  <div className="text-[11px] uppercase tracking-wider font-semibold text-emerald-400">
+                    Safe &amp; Just Energy Sustainability Index (SJ-ESI)
+                  </div>
                   <div className="text-emerald-300">
-                    SJ-ESI = (E_safe^{params.v1Safe.toFixed(1)} · J_just^{params.v2Just.toFixed(1)} · T_tca^{params.v3Tca.toFixed(1)})^(1/{(params.v1Safe + params.v2Just + params.v3Tca).toFixed(1)}) = {selectedResult.sjEsi.toFixed(4)}
+                    <MathFormula
+                      display
+                      tex={`\\mathrm{SJ\\text{-}ESI} = \\left(E_{\\mathrm{safe}}^{${params.v1Safe.toFixed(1)}} \\cdot J_{\\mathrm{just}}^{${params.v2Just.toFixed(1)}} \\cdot T_{\\mathrm{tca}}^{${params.v3Tca.toFixed(1)}}\\right)^{\\!\\frac{1}{${(params.v1Safe + params.v2Just + params.v3Tca).toFixed(1)}}} = ${selectedResult.sjEsi.toFixed(4)}`}
+                    />
                   </div>
-                  <div className="text-slate-300">
-                    E_safe = exp(−{selectedResult.overshootIndex.toFixed(3)}) [α={params.alphaOvershoot.toFixed(2)}] = {selectedResult.eSafe.toFixed(4)}
-                  </div>
-                  <div className="text-slate-300">
-                    J_just = ({selectedResult.accUniversal.toFixed(3)})^{params.muAccess.toFixed(2)} · ({selectedProfile.affordableHouseholdsShare.toFixed(2)})^{ (1 - params.muAccess).toFixed(2) } = {selectedResult.jJust.toFixed(4)}
-                  </div>
-                  <div className="text-slate-300">
-                    T_tca = ${selectedProfile.retailPriceUsdMwh} / (${selectedProfile.retailPriceUsdMwh} + ${selectedResult.externalityUsdMwh.toFixed(1)}) = {selectedResult.tTca.toFixed(4)}
+                  <div className="text-slate-200 space-y-1.5 border-t border-slate-800/80 pt-2.5">
+                    <MathFormula
+                      display
+                      tex={`E_{\\mathrm{safe}} = \\exp\\!\\left(-\\frac{1}{N_b}\\sum_{b=1}^{N_b}\\gamma_b\\left[\\max\\!\\left(0,\\frac{x_b - L_b}{L_b}\\right)\\right]^{\\alpha}\\right) = e^{-${selectedResult.overshootIndex.toFixed(3)}} = ${selectedResult.eSafe.toFixed(4)}\\;\\;(\\alpha = ${params.alphaOvershoot.toFixed(2)})`}
+                    />
+                    <MathFormula
+                      display
+                      tex={`J_{\\mathrm{just}} = \\mathrm{Acc}^{\\mu}\\cdot\\mathrm{Aff}^{1-\\mu} = (${selectedResult.accUniversal.toFixed(3)})^{${params.muAccess.toFixed(2)}} \\cdot (${selectedProfile.affordableHouseholdsShare.toFixed(2)})^{${(1 - params.muAccess).toFixed(2)}} = ${selectedResult.jJust.toFixed(4)}`}
+                    />
+                    <MathFormula
+                      display
+                      tex={`T_{\\mathrm{tca}} = \\frac{P^{\\mathrm{mkt}}}{P^{\\mathrm{mkt}} + \\sum_b \\mathrm{MEF}_b\\,\\tau_b} = \\frac{\\$${selectedProfile.retailPriceUsdMwh}}{\\$${selectedProfile.retailPriceUsdMwh} + \\$${selectedResult.externalityUsdMwh.toFixed(1)}} = ${selectedResult.tTca.toFixed(4)}`}
+                    />
                   </div>
                 </div>
               </div>
@@ -894,7 +967,8 @@ export function IndicesWorkbench({
                           {m.mineral.replace('_', ' ')} (IDR {(m.idr * 100).toFixed(0)}%)
                         </span>
                         <span>
-                          {top.partnerName} {(top.share * 100).toFixed(0)}% · ρ={top.chokepointRisk.toFixed(2)}
+                          {top.partnerName} {(top.share * 100).toFixed(0)}% ·{' '}
+                          <MathFormula tex={`\\rho = ${top.chokepointRisk.toFixed(2)}`} />
                         </span>
                       </div>
                     );
@@ -913,7 +987,9 @@ export function IndicesWorkbench({
                     Differential Policy Shock Impact (Active minus Pinned Baseline, in Index Points)
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Quantifies exact Δ DE-ESI and Δ SJ-ESI shifts (×100 pts) across economies, ranked by largest magnitude of change.
+                    Quantifies exact <MathFormula tex="\Delta\,\mathrm{DE\text{-}ESI}" /> and{' '}
+                    <MathFormula tex="\Delta\,\mathrm{SJ\text{-}ESI}" /> shifts (
+                    <MathFormula tex="\times 10^{2}" /> pts) across economies, ranked by largest magnitude of change.
                   </p>
                 </div>
                 <span className="text-xs font-mono text-slate-500">
@@ -1021,12 +1097,12 @@ export function IndicesWorkbench({
                     <th className="py-2.5 px-4">Economy / Territory</th>
                     <SortableHeader label="DE-ESI" field="deEsi" active={sortField} desc={sortDesc} onSort={handleSort} />
                     <th className="py-2.5 px-3 text-right whitespace-nowrap">DE Rank [95% CI]</th>
-                    <SortableHeader label="S_fos" field="sFossil" active={sortField} desc={sortDesc} onSort={handleSort} />
-                    <SortableHeader label="S_min" field="sMineral" active={sortField} desc={sortDesc} onSort={handleSort} />
-                    <SortableHeader label="S_flex" field="sFlex" active={sortField} desc={sortDesc} onSort={handleSort} />
+                    <SortableHeader label={<MathFormula tex="S_{\mathrm{fos}}" />} field="sFossil" active={sortField} desc={sortDesc} onSort={handleSort} />
+                    <SortableHeader label={<MathFormula tex="S_{\mathrm{min}}" />} field="sMineral" active={sortField} desc={sortDesc} onSort={handleSort} />
+                    <SortableHeader label={<MathFormula tex="S_{\mathrm{flex}}" />} field="sFlex" active={sortField} desc={sortDesc} onSort={handleSort} />
                     <SortableHeader label="SJ-ESI" field="sjEsi" active={sortField} desc={sortDesc} onSort={handleSort} />
                     <th className="py-2.5 px-3 text-right whitespace-nowrap">SJ Rank [95% CI]</th>
-                    <SortableHeader label="T_tca" field="tTca" active={sortField} desc={sortDesc} onSort={handleSort} />
+                    <SortableHeader label={<MathFormula tex="T_{\mathrm{tca}}" />} field="tTca" active={sortField} desc={sortDesc} onSort={handleSort} />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
@@ -1170,7 +1246,7 @@ function SliderControl({
   display,
   onChange,
 }: {
-  label: string;
+  label: ReactNode;
   value: number;
   baselineValue?: number;
   min: number;
@@ -1213,9 +1289,9 @@ function KpiCell({
   delta,
   deltaTone,
 }: {
-  label: string;
+  label: ReactNode;
   value: string;
-  unit: string;
+  unit: ReactNode;
   delta: string;
   deltaTone: 'neutral' | 'positive' | 'negative' | 'warning';
 }) {
@@ -1247,7 +1323,7 @@ function SortableHeader({
   desc,
   onSort,
 }: {
-  label: string;
+  label: ReactNode;
   field: SortField;
   active: SortField;
   desc: boolean;
