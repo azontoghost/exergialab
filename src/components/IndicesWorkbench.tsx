@@ -1392,7 +1392,7 @@ export function IndicesWorkbench({
                         <tr
                           key={row.iso3}
                           tabIndex={0}
-                          aria-selected={isSelected}
+                          aria-current={isSelected ? 'true' : undefined}
                           onClick={() => onSelectIso(row.iso3)}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {

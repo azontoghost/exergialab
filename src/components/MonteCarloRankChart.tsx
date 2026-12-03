@@ -251,7 +251,7 @@ export function MonteCarloRankChart({
           ref={svgRef}
           viewBox={`0 0 ${width} ${height}`}
           className="w-full min-w-[640px] select-none"
-          role="img"
+          role="group"
           aria-label="Monte Carlo 95% Rank Confidence Interval Whisker Chart"
         >
           {/* Spaced Rank Vertical Gridlines */}

@@ -393,10 +393,13 @@ function ExergiaLabWorkspace({
       <main
         id="main-content"
         tabIndex={-1}
-        role="tabpanel"
-        aria-labelledby={`tab-${activeTab}`}
         className="flex-1 outline-none"
       >
+        <div
+          id="active-module-panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${activeTab}`}
+        >
         {activeTab === 'indices' && mobileBriefingMode && selectedCountry && selectedResult ? (
           <MobileBriefingView
             countries={allCountries}
@@ -499,6 +502,7 @@ function ExergiaLabWorkspace({
             mcSummaries={mcSummaries}
           />
         )}
+        </div>
       </main>
 
       <footer className="border-t border-black/15 dark:border-white/10 bg-[#e8e3dc]/95 dark:bg-[#0f0f0f]/95 backdrop-blur-xs mt-12 transition-colors">

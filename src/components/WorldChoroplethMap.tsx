@@ -182,12 +182,12 @@ export function WorldChoroplethMap({
       </div>
 
       {/* Choropleth SVG Canvas */}
-      <div className="relative w-full rounded-md border border-slate-200 overflow-hidden" style={{ backgroundColor: chartTheme.isDark ? '#09111f' : '#f8fafc' }}>
+      <div className="relative w-full rounded-md border border-slate-200 overflow-hidden" style={{ backgroundColor: chartTheme.surfaceBg }}>
         <svg
           ref={svgRef}
           viewBox={VIEWPORTS[viewport]}
           className="w-full h-[305px] select-none transition-all duration-300"
-          role="img"
+          role="group"
           aria-label={`Interactive Global Choropleth Map showing ${meta.label} across ${results.length} territories`}
         >
           {geoPaths.map((poly) => {
@@ -199,34 +199,37 @@ export function WorldChoroplethMap({
               val !== null
                 ? getFillColor(val, metric)
                 : chartTheme.isDark
-                  ? '#1a253a'
-                  : '#e2e8f0';
+                  ? '#242429'
+                  : '#d8d1c5';
 
             return (
               <path
                 key={poly.key}
                 d={poly.d}
                 fill={fill}
-                fillOpacity={datum ? (isSelected || isHovered ? 1 : 0.9) : 0.55}
+                fillOpacity={datum ? (isSelected || isHovered ? 1 : 0.9) : 0.6}
                 stroke={
                   isSelected
                     ? chartTheme.isDark
-                      ? '#f8fafc'
-                      : '#0f172a'
+                      ? '#f5f5f5'
+                      : '#18181b'
                     : isHovered
-                      ? '#2563eb'
+                      ? chartTheme.isDark
+                        ? '#f87171'
+                        : '#b91c1c'
                       : chartTheme.isDark
-                        ? '#0b1324'
-                        : '#ffffff'
+                        ? '#0f0f0f'
+                        : '#f4f0e8'
                 }
                 strokeWidth={isSelected ? 1.5 : isHovered ? 1.1 : 0.45}
-                tabIndex={datum ? 0 : -1}
-                role={datum ? 'button' : undefined}
-                aria-pressed={datum ? isSelected : undefined}
+                tabIndex={datum && val !== null ? 0 : undefined}
+                role={datum && val !== null ? 'button' : undefined}
+                aria-hidden={datum && val !== null ? undefined : true}
+                aria-pressed={datum && val !== null ? isSelected : undefined}
                 aria-label={
                   datum && val !== null
                     ? `${datum.name} (${datum.iso3}): ${meta.label} ${meta.format(val)}`
-                    : poly.fallbackName
+                    : undefined
                 }
                 onClick={() => {
                   if (poly.iso3 && datum) onSelectIso(poly.iso3);

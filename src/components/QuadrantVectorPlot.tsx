@@ -208,7 +208,7 @@ export function QuadrantVectorPlot({
         ref={svgRef}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         className="w-full h-[320px] select-none"
-        role="img"
+        role="group"
         aria-label="DE-ESI vs SJ-ESI Transition Quadrant with colorblind-safe regional shapes and displacement vectors"
       >
         <defs>

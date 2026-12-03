@@ -147,7 +147,7 @@ export function Header({
                   role="tab"
                   type="button"
                   aria-selected={isActive}
-                  aria-controls="main-content"
+                  aria-controls="active-module-panel"
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => onSelectTab(item.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}

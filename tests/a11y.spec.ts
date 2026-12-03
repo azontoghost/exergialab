@@ -9,6 +9,8 @@ const BASE_URL = process.env.EXERGIALAB_BASE_URL || 'http://localhost:3000';
 
 test.describe('ExergiaLab WCAG 2.2 AA & API Regression', () => {
   test('Homepage loads without critical/serious axe violations in default dark & editorial cream light themes', async ({ page }) => {
+    // Disable CSS color transitions during automated contrast audits so settled colors are measured
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(BASE_URL, { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
@@ -24,6 +26,8 @@ test.describe('ExergiaLab WCAG 2.2 AA & API Regression', () => {
     await page
       .getByRole('button', { name: /switch to (editorial cream light|charcoal slate dark|light|dark)/i })
       .click();
+    await page.waitForTimeout(150);
+
     const toggledScan = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -40,7 +44,7 @@ test.describe('ExergiaLab WCAG 2.2 AA & API Regression', () => {
     await expect(searchInput).toBeVisible();
     await searchInput.fill('Norway');
     await page.keyboard.press('Enter');
-    await expect(page.getByText(/Norway \(NOR\)/i).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: /^Norway$/i })).toBeVisible();
   });
 
   test('Public REST API, country SEO JSON-LD, and OpenGraph SVG cards respond with valid payloads', async ({ request }) => {

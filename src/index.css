@@ -336,11 +336,26 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 }
 
 :root:not(.dark) .text-slate-500:not(.publication-paper):not(.publication-paper *) {
-  color: #57534e;
+  color: #524e49;
 }
 
 :root:not(.dark) .text-slate-400:not(.publication-paper):not(.publication-paper *) {
-  color: #6b655e;
+  color: #57534e;
+}
+
+:root:not(.dark) .text-amber-700:not(.publication-paper *),
+:root:not(.dark) .text-amber-600:not(.publication-paper *) {
+  color: #92400e;
+}
+
+:root:not(.dark) .text-emerald-700:not(.publication-paper *),
+:root:not(.dark) .text-emerald-600:not(.publication-paper *) {
+  color: #065f46;
+}
+
+:root:not(.dark) .text-teal-700:not(.publication-paper *),
+:root:not(.dark) .text-teal-600:not(.publication-paper *) {
+  color: #115e59;
 }
 
 /* High-fidelity red accent harmonization in Editorial Cream light mode */
