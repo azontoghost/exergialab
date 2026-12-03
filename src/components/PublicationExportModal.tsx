@@ -340,7 +340,7 @@ export function PublicationExportModal({
 
           {/* Row 3: Live Pure-White Editorial Figure Preview */}
           <div className="bg-[#f9f8f4] border border-[#d6d3cb] rounded-lg p-4 space-y-3">
-            <div className="bg-white border border-slate-200 rounded p-2 flex items-center justify-center overflow-x-auto">
+            <div className="publication-paper bg-white border border-slate-200 rounded p-2 flex items-center justify-center overflow-x-auto">
               <img
                 src={previewDataUri}
                 alt={activeFig.shortTitle}

@@ -8,12 +8,14 @@ import type {
 export function buildBibtexCitation(params: ModelParameters): string {
   const year = 2026;
   const scenario = SHOCK_SCENARIOS[params.shockScenario].shortLabel;
-  return `@dataset{exergialab_${year}_${params.shockScenario},
-  author       = {{ExergiaLab Research Consortium}},
-  title        = {{ExergiaLab Global Energy Security (DE-ESI), Exergy-Weighted MRIO, and Safe \\& Just Sustainability (SJ-ESI) Databank — ${scenario} Calibration}},
+  return `@software{sarkodie_${year}_exergialab_${params.shockScenario},
+  author       = {Sarkodie, Samuel Asumadu},
+  title        = {{ExergiaLab: Polyglot Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch, and Safe-Just Sustainability Framework (v1.1.2-code)} — ${scenario} Calibration},
   year         = ${year},
   publisher    = {Zenodo},
-  version      = {v2026.11},
+  version      = {v1.1.2-code},
+  doi          = {10.5281/zenodo.24768655},
+  url          = {https://doi.org/10.5281/zenodo.24768655},
   note         = {Weights w=(${params.w1Fossil.toFixed(2)}, ${params.w2Mineral.toFixed(2)}, ${params.w3Flex.toFixed(2)}), SCC=\\$${params.sccUsdPerTonne}/tCO2, alpha=${params.alphaOvershoot.toFixed(2)}, ERA5=${params.era5.turbineModel}/${params.era5.pvPanelModel}}
 }`;
 }
@@ -64,7 +66,7 @@ export function buildPublicationSvg(
   </g>
   <line x1="28" y1="${canvasH - 36}" x2="${canvasW - 28}" y2="${canvasH - 36}" stroke="#e2e8f0" stroke-width="1" />
   <text x="28" y="${canvasH - 16}" font-size="10.5" font-family="'IBM Plex Mono',monospace" fill="#64748b">
-    Source: ExergiaLab Databank (2026) · 180mm Journal Format · Scenario: ${params.shockScenario} · SCC=$${params.sccUsdPerTonne}/tCO2 · BibTeX embedded in SVG metadata
+    Source: ExergiaLab (2026) · doi:10.5281/zenodo.24768655 · 180mm Journal Format · Scenario: ${params.shockScenario} · SCC=$${params.sccUsdPerTonne}/tCO2 · BibTeX in SVG metadata
   </text>
 </svg>`;
 }

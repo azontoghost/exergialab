@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { ThemeProvider } from './context/ThemeContext.tsx';
 import './index.css';
 
 interface ErrorBoundaryState {
@@ -43,6 +44,8 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
 
 createRoot(document.getElementById('root')!).render(
   <AppErrorBoundary>
-    <App />
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
   </AppErrorBoundary>
 );

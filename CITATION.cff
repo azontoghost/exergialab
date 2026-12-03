@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+title: "ExergiaLab: Polyglot Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch, and Safe-Just Sustainability Framework"
+message: "If you use ExergiaLab in your research, please cite the software archive below."
+type: software
+authors:
+  - family-names: "Sarkodie"
+    given-names: "Samuel Asumadu"
+    email: "asumadusarkodiesamuel@yahoo.com"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0000-0001-5035-5983"
+doi: "10.5281/zenodo.24768655"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24768655"
+    description: "Zenodo archived software release (v1.1.2-code)"
+version: "v1.1.2-code"
+date-released: "2026-12-03"
+license: "MIT"
+repository-code: "https://github.com/azontoghost/exergialab"
+url: "https://azontoghost.github.io/exergialab/"
+abstract: >-
+  ExergiaLab is an open, reproducible polyglot (Python, R, and Stata) computational
+  framework, databank-as-code pipeline, and interactive simulation workbench spanning
+  217 ISO-3166-1 economies over 2000-2024 (N = 5,425 country-year observations; 151
+  sovereign-tier economies). It integrates Dual-Era Energy Security (DE-ESI) and
+  Safe-Just Energy Sustainability (SJ-ESI) indices, a 41-region x 12-sector
+  Carnot-weighted sparse-LU Exergy MRIO with Polar SDA and native 9,800-node EXIOBASE
+  3.9.5 bridge, 36-zone Copernicus ERA5 hourly merit-order dispatch validated against
+  ENTSO-E telemetry, 5-channel Bayesian GMRF energy balance assimilation, and
+  cross-language causal econometrics (TWFE, Pesaran CD, Driscoll-Kraay, System-GMM,
+  CS-ARDL, Bartik IV, event study, and Sun-Abraham staggered DiD).
+keywords:
+  - "energy security"
+  - "exergy MRIO"
+  - "EROI"
+  - "critical minerals"
+  - "hourly marginal emissions"
+  - "ERA5"
+  - "energy justice"
+  - "Bayesian energy balances"
+  - "causal econometrics"
+  - "Bartik IV"
+  - "Stata"
+  - "R"
+  - "Python"

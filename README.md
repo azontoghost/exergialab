@@ -1,9 +1,12 @@
 # ExergiaLab: Dual-Era Energy Security, Exergy MRIO & Sustainability Workbench
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24768655.svg)](https://doi.org/10.5281/zenodo.24768655)
+
 **Author:** Samuel Asumadu Sarkodie (Corresponding Author)  
 **Affiliation:** Independent Researcher  
 **Email:** asumadusarkodiesamuel@yahoo.com  
 **ORCID:** https://orcid.org/0000-0001-5035-5983  
+**Zenodo DOI:** https://doi.org/10.5281/zenodo.24768655  
 **Live Interactive Workbench:** https://azontoghost.github.io/exergialab/  
 
 ---
@@ -55,4 +58,22 @@ From `pipeline/`:
 ```bash
 npm install
 npm run dev
+```
+
+---
+
+## Citation
+
+> Sarkodie, S. A. (2026). *ExergiaLab: Polyglot Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch, and Safe-Just Sustainability Framework (v1.1.2-code)* (Version v1.1.2-code) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24768655
+
+```bibtex
+@software{sarkodie_2026_exergialab,
+  author       = {Sarkodie, Samuel Asumadu},
+  title        = {{ExergiaLab: Polyglot Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch, and Safe-Just Sustainability Framework (v1.1.2-code)}},
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v1.1.2-code},
+  doi          = {10.5281/zenodo.24768655},
+  url          = {https://doi.org/10.5281/zenodo.24768655}
+}
 ```

@@ -212,6 +212,7 @@ export function MonteCarloRankChart({
                   y2={height - pad.bottom}
                   stroke="#f1f5f9"
                   strokeWidth={1}
+                  className="svg-gridline"
                 />
                 <text
                   x={x}
@@ -220,6 +221,7 @@ export function MonteCarloRankChart({
                   fontSize="10"
                   fontFamily="IBM Plex Mono, monospace"
                   fill="#64748b"
+                  className="svg-tick-text"
                 >
                   #{rank}
                 </text>
@@ -254,6 +256,7 @@ export function MonteCarloRankChart({
                     height={rowH - 2}
                     rx={3}
                     fill="#eff6ff"
+                    className="svg-selected-row"
                   />
                 )}
                 <text
@@ -263,6 +266,7 @@ export function MonteCarloRankChart({
                   fontSize="10.5"
                   fontWeight={isSelected ? '600' : '400'}
                   fill={isSelected ? '#0f172a' : '#334155'}
+                  className={isSelected ? 'svg-label-strong' : 'svg-label'}
                 >
                   {displayName}
                 </text>
@@ -314,6 +318,7 @@ export function MonteCarloRankChart({
                   fill={accent}
                   stroke="#ffffff"
                   strokeWidth={1.2}
+                  className="svg-median-dot"
                 />
 
                 {/* Right Tabular Readout */}
@@ -323,6 +328,7 @@ export function MonteCarloRankChart({
                   fontSize="10"
                   fontFamily="IBM Plex Mono, monospace"
                   fill="#334155"
+                  className="svg-label"
                 >
                   #{med} [{lo95}–{hi95}] · {scoreMean.toFixed(2)}
                 </text>
@@ -336,6 +342,7 @@ export function MonteCarloRankChart({
             textAnchor="middle"
             fontSize="10.5"
             fill="#64748b"
+            className="svg-tick-text"
           >
             Global Rank Position out of {maxGlobalRank} (Dot = Median · Shaded Bar = 50% IQR · Whiskers = 95% CI)
           </text>

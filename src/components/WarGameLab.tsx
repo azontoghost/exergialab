@@ -190,12 +190,12 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
   return (
     <div className="max-w-[1440px] mx-auto px-6 py-6 space-y-6">
       {/* Top Empirical Summary Ribbon */}
-      <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="relative overflow-hidden bg-white border border-slate-200 border-t-2 border-t-[#b08d57] rounded-lg p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-700">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9a7332] dark:text-[#d4af6a]">
             Live Empirical Databank · Polyglot Pipeline Output
           </div>
-          <h1 className="text-xl font-bold text-slate-950 mt-0.5">
+          <h1 className="text-2xl font-semibold text-slate-950 font-[var(--font-serif)] mt-1">
             Chokepoint Disruption War-Game, Mineral–EROI Feedback &amp; Causal Evidence
           </h1>
           <p className="text-xs text-slate-600 mt-1">

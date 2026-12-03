@@ -158,6 +158,7 @@ export function QuadrantVectorPlot({
           width={PLOT_W}
           height={PLOT_H}
           fill="#ffffff"
+          className="svg-plot-bg"
         />
 
         {/* Subtle Light Gridlines */}
@@ -172,6 +173,7 @@ export function QuadrantVectorPlot({
                 y2={PAD.top + PLOT_H}
                 stroke="#e2e8f0"
                 strokeWidth={0.85}
+                className="svg-gridline"
               />
               <text
                 x={x}
@@ -180,6 +182,7 @@ export function QuadrantVectorPlot({
                 fontSize="10"
                 fontFamily="IBM Plex Mono, monospace"
                 fill="#475569"
+                className="svg-tick-text"
               >
                 {t.toFixed(1)}
               </text>
@@ -198,6 +201,7 @@ export function QuadrantVectorPlot({
                 y2={y}
                 stroke="#e2e8f0"
                 strokeWidth={0.85}
+                className="svg-gridline"
               />
               <text
                 x={PAD.left - 8}
@@ -206,6 +210,7 @@ export function QuadrantVectorPlot({
                 fontSize="10"
                 fontFamily="IBM Plex Mono, monospace"
                 fill="#475569"
+                className="svg-tick-text"
               >
                 {t.toFixed(1)}
               </text>
@@ -243,6 +248,7 @@ export function QuadrantVectorPlot({
           y2={PAD.top + PLOT_H}
           stroke="#94a3b8"
           strokeWidth={1.15}
+          className="svg-axis-line"
         />
         <line
           x1={PAD.left}
@@ -251,13 +257,14 @@ export function QuadrantVectorPlot({
           y2={PAD.top + PLOT_H}
           stroke="#94a3b8"
           strokeWidth={1.15}
+          className="svg-axis-line"
         />
 
         {/* Subtle Quadrant Corner Labels */}
         <text x={PAD.left + PLOT_W - 6} y={PAD.top + 13} textAnchor="end" fontSize="9.5" fill="#9a7332" fontStyle="italic">
           Secure &amp; Sustainable Frontier ({activeResults.length} territories)
         </text>
-        <text x={PAD.left + 6} y={PAD.top + PLOT_H - 6} textAnchor="start" fontSize="9.5" fill="#64748b" fontStyle="italic">
+        <text x={PAD.left + 6} y={PAD.top + PLOT_H - 6} textAnchor="start" fontSize="9.5" fill="#64748b" fontStyle="italic" className="svg-label">
           Dual Vulnerability Zone
         </text>
 
@@ -268,6 +275,7 @@ export function QuadrantVectorPlot({
           textAnchor="middle"
           fontSize="11"
           fill="#334155"
+          className="svg-axis-title"
         >
           Dual-Era Energy Security Index (DE-ESI)
         </text>
@@ -277,6 +285,7 @@ export function QuadrantVectorPlot({
           textAnchor="middle"
           fontSize="11"
           fill="#334155"
+          className="svg-axis-title"
           transform={`rotate(-90 14 ${PAD.top + PLOT_H / 2})`}
         >
           SJ-ESI Sustainability
@@ -325,6 +334,7 @@ export function QuadrantVectorPlot({
                   stroke="#64748b"
                   strokeWidth={1.1}
                   strokeDasharray="2.5 2"
+                  className="svg-selected-dot"
                 />
                 <line
                   x1={x1}
@@ -366,6 +376,7 @@ export function QuadrantVectorPlot({
                   fill="none"
                   stroke="#0f172a"
                   strokeWidth={1.6}
+                  className="svg-selected-ring"
                 />
               )}
               <circle
@@ -376,6 +387,7 @@ export function QuadrantVectorPlot({
                 fillOpacity={isSelected ? 1 : isHovered ? 0.98 : isDense ? 0.68 : 0.84}
                 stroke={isSelected ? color : '#ffffff'}
                 strokeWidth={isSelected ? 2.4 : isDense && !isHovered ? 0.8 : 1.5}
+                className={isSelected ? 'svg-selected-dot' : 'svg-dot'}
               />
               {showLabel && (
                 <text
@@ -388,6 +400,7 @@ export function QuadrantVectorPlot({
                   paintOrder="stroke"
                   stroke="#ffffff"
                   strokeWidth={2.5}
+                  className={isSelected || isHovered ? 'svg-iso-label-strong' : 'svg-iso-label'}
                 >
                   {r.iso3}
                 </text>

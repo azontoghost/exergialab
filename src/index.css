@@ -1,25 +1,82 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-display: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:root {
+  --bg-canvas: #f7f6f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1efe9;
+  --border-hairline: rgba(15, 23, 42, 0.085);
+  --ink-primary: #0b1220;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --accent-sapphire: #1b4b8a;
+  --accent-gold: #b08d57;
+}
+
+:root.dark {
+  --bg-canvas: #080c15;
+  --bg-surface: #101726;
+  --bg-subtle: #162033;
+  --border-hairline: rgba(148, 163, 184, 0.16);
+  --ink-primary: #f3f5f8;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --accent-sapphire: #60a5fa;
+  --accent-gold: #d4af6a;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #0f172a;
-    background-color: #f8fafc;
+    color: var(--ink-primary);
+    background-color: var(--bg-canvas);
+  }
+
+  body {
+    color: var(--ink-primary);
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(960px 420px at 14% -8%, rgba(176, 141, 87, 0.08), transparent 65%),
+      radial-gradient(880px 420px at 88% -6%, rgba(27, 75, 138, 0.065), transparent 65%);
+    background-repeat: no-repeat;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(960px 460px at 16% -8%, rgba(27, 75, 138, 0.22), transparent 68%),
+      radial-gradient(880px 420px at 86% -6%, rgba(212, 175, 106, 0.11), transparent 65%);
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.012em;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Editorial card depth and hairline border refinement */
+.rounded-lg.border {
+  box-shadow:
+    0 1px 2px rgba(11, 18, 32, 0.04),
+    0 8px 24px -16px rgba(11, 18, 32, 0.12);
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.dark .rounded-lg.border:not(.publication-paper) {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 12px 32px -18px rgba(0, 0, 0, 0.72);
 }
 
 /* Precision scientific range slider */
@@ -32,32 +89,50 @@ input[type="range"].sci-slider {
   outline: none;
 }
 
+.dark input[type="range"].sci-slider {
+  background: #233046;
+}
+
 input[type="range"].sci-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 14px;
   height: 14px;
   border-radius: 3px;
-  background: #1d4ed8;
+  background: #1b4b8a;
   border: 1.5px solid #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 1px 3px rgba(11, 18, 32, 0.3);
   cursor: pointer;
   transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
 }
 
+.dark input[type="range"].sci-slider::-webkit-slider-thumb {
+  background: #d4af6a;
+  border-color: #0b1220;
+}
+
 input[type="range"].sci-slider::-webkit-slider-thumb:hover {
   transform: scale(1.12);
-  background: #1e40af;
+  background: #b08d57;
+}
+
+.dark input[type="range"].sci-slider::-webkit-slider-thumb:hover {
+  background: #e6c687;
 }
 
 input[type="range"].sci-slider::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 3px;
-  background: #1d4ed8;
+  background: #1b4b8a;
   border: 1.5px solid #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 1px 3px rgba(11, 18, 32, 0.3);
   cursor: pointer;
+}
+
+.dark input[type="range"].sci-slider::-moz-range-thumb {
+  background: #d4af6a;
+  border-color: #0b1220;
 }
 
 /* Subtle custom scrollbars for dense data tables & code views */
@@ -67,7 +142,11 @@ input[type="range"].sci-slider::-moz-range-thumb {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #efede6;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #0d1422;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -75,6 +154,302 @@ input[type="range"].sci-slider::-moz-range-thumb {
   border-radius: 3px;
 }
 
+.dark ::-webkit-scrollbar-thumb {
+  background: #27354d;
+}
+
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3b4f70;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Keep journal paper previews strictly white regardless of active UI theme */
+.publication-paper {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Semantic dark theme surface, text, border, and tint overrides */
+.dark .bg-white:not(.publication-paper):not(.publication-paper *) {
+  background-color: var(--bg-surface);
+}
+
+.dark .bg-white\/95:not(.publication-paper):not(.publication-paper *) {
+  background-color: rgba(16, 23, 38, 0.94);
+}
+
+.dark .bg-slate-50:not(.publication-paper):not(.publication-paper *) {
+  background-color: #131c2e;
+}
+
+.dark .bg-slate-100:not(.publication-paper):not(.publication-paper *) {
+  background-color: #182338;
+}
+
+.dark .bg-slate-200:not(.publication-paper):not(.publication-paper *) {
+  background-color: #21304a;
+}
+
+.dark .bg-\[\#f9f8f4\]:not(.publication-paper):not(.publication-paper *) {
+  background-color: #151e30;
+}
+
+.dark .bg-\[\#F8FAFC\] {
+  background-color: var(--bg-canvas);
+}
+
+.dark .bg-blue-50 {
+  background-color: rgba(37, 99, 235, 0.16);
+}
+
+.dark .bg-blue-50\/70 {
+  background-color: rgba(37, 99, 235, 0.13);
+}
+
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+.dark .bg-emerald-50\/70 {
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+.dark .bg-amber-50\/70 {
+  background-color: rgba(245, 158, 11, 0.12);
+}
+
+.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+
+.dark .hover\:bg-slate-50:hover {
+  background-color: #1a263c;
+}
+
+.dark .hover\:bg-slate-100:hover {
+  background-color: #1f2d47;
+}
+
+.dark .hover\:bg-slate-200:hover {
+  background-color: #293b5c;
+}
+
+.dark .text-slate-950:not(.publication-paper):not(.publication-paper *) {
+  color: #f8fafc;
+}
+
+.dark .text-slate-900:not(.publication-paper):not(.publication-paper *) {
+  color: #f1f5f9;
+}
+
+.dark .text-slate-800:not(.publication-paper):not(.publication-paper *) {
+  color: #e2e8f0;
+}
+
+.dark .text-slate-700:not(.publication-paper):not(.publication-paper *) {
+  color: #cbd5e1;
+}
+
+.dark .text-slate-600:not(.publication-paper):not(.publication-paper *) {
+  color: #94a3b8;
+}
+
+.dark .text-slate-500:not(.publication-paper):not(.publication-paper *) {
+  color: #94a3b8;
+}
+
+.dark .text-slate-400:not(.publication-paper):not(.publication-paper *) {
+  color: #64748b;
+}
+
+.dark .hover\:text-slate-950:hover,
+.dark .hover\:text-slate-900:hover,
+.dark .hover\:text-slate-700:hover {
+  color: #f8fafc;
+}
+
+.dark .text-blue-700 {
+  color: #60a5fa;
+}
+
+.dark .text-blue-800 {
+  color: #93c5fd;
+}
+
+.dark .text-emerald-700 {
+  color: #34d399;
+}
+
+.dark .text-emerald-800 {
+  color: #6ee7b7;
+}
+
+.dark .text-amber-700 {
+  color: #fbbf24;
+}
+
+.dark .text-amber-800 {
+  color: #fcd34d;
+}
+
+.dark .text-rose-700 {
+  color: #fb7185;
+}
+
+.dark .border-slate-100:not(.publication-paper) {
+  border-color: rgba(148, 163, 184, 0.11);
+}
+
+.dark .border-slate-200:not(.publication-paper) {
+  border-color: var(--border-hairline);
+}
+
+.dark .border-slate-300:not(.publication-paper) {
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.dark .border-\[\#d6d3cb\] {
+  border-color: rgba(212, 175, 106, 0.25);
+}
+
+.dark .border-blue-200 {
+  border-color: rgba(96, 165, 250, 0.28);
+}
+
+.dark .border-emerald-200 {
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+.dark .border-amber-200 {
+  border-color: rgba(251, 191, 36, 0.28);
+}
+
+.dark .border-rose-200 {
+  border-color: rgba(251, 113, 133, 0.28);
+}
+
+.dark .divide-slate-100 > :not(:last-child) {
+  border-color: rgba(148, 163, 184, 0.1);
+}
+
+.dark .divide-slate-200 > :not(:last-child) {
+  border-color: var(--border-hairline);
+}
+
+.dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+.dark select,
+.dark textarea {
+  background-color: #0d1422;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b;
+}
+
+/* Recharts dark-mode chart legibility */
+.dark .recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.14) !important;
+}
+
+.dark .recharts-polar-grid line,
+.dark .recharts-polar-grid path,
+.dark .recharts-polar-grid circle {
+  stroke: rgba(148, 163, 184, 0.2) !important;
+}
+
+.dark .recharts-text {
+  fill: #94a3b8 !important;
+}
+
+.dark .recharts-default-tooltip {
+  background-color: #0f172a !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+.dark .recharts-tooltip-label {
+  color: #f8fafc !important;
+}
+
+.dark .recharts-legend-item-text {
+  color: #cbd5e1 !important;
+}
+
+/* Interactive custom SVG plot theming (excluded from standalone white-paper exports) */
+.dark .svg-plot-bg {
+  fill: #0d1422;
+}
+
+.dark .svg-gridline {
+  stroke: rgba(148, 163, 184, 0.14);
+}
+
+.dark .svg-axis-line {
+  stroke: rgba(148, 163, 184, 0.36);
+}
+
+.dark .svg-tick-text {
+  fill: #94a3b8;
+}
+
+.dark .svg-axis-title {
+  fill: #cbd5e1;
+}
+
+.dark .svg-label {
+  fill: #94a3b8;
+}
+
+.dark .svg-label-strong {
+  fill: #f1f5f9;
+}
+
+.dark .svg-selected-row {
+  fill: rgba(59, 130, 246, 0.16);
+}
+
+.dark .svg-selected-ring {
+  stroke: #d4af6a;
+}
+
+.dark .svg-selected-dot {
+  fill: #0d1422;
+}
+
+.dark .svg-dot {
+  stroke: #0d1422;
+}
+
+.dark .svg-iso-label {
+  fill: #cbd5e1;
+  stroke: #0d1422;
+}
+
+.dark .svg-iso-label-strong {
+  fill: #f8fafc;
+  stroke: #0d1422;
+}
+
+.dark .svg-median-dot {
+  stroke: #0d1422;
 }

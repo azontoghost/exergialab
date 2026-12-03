@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Check, Copy, ExternalLink } from 'lucide-react';
 import { CodeDatabankLab } from './components/CodeDatabankLab';
 import { CsvUploadModal } from './components/CsvUploadModal';
 import { ExergyMrioLab } from './components/ExergyMrioLab';
@@ -31,6 +32,10 @@ function cloneParams(p: ModelParameters): ModelParameters {
   };
 }
 
+const ZENODO_DOI_URL = 'https://doi.org/10.5281/zenodo.24768655';
+const APA_CITATION =
+  'Sarkodie, S. A. (2026). ExergiaLab: Polyglot Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch, and Safe-Just Sustainability Framework (v1.1.2-code) (Version v1.1.2-code) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24768655';
+
 export default function App() {
   const initialUrl = useMemo(() => decodeScenarioFromUrl(), []);
 
@@ -43,6 +48,7 @@ export default function App() {
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [scorecardOpen, setScorecardOpen] = useState(false);
   const [reproduceOpen, setReproduceOpen] = useState(false);
+  const [copiedCitation, setCopiedCitation] = useState(false);
 
   // Compare Scenario state: pinned baseline parameters overlaid against live active parameters
   const [compareEnabled, setCompareEnabled] = useState<boolean>(initialUrl.compareEnabled);
@@ -146,8 +152,18 @@ export default function App() {
     }
   };
 
+  const handleCopyCitation = async () => {
+    try {
+      await navigator.clipboard.writeText(APA_CITATION);
+      setCopiedCitation(true);
+      setTimeout(() => setCopiedCitation(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200">
       <Header
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -224,10 +240,42 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white mt-12">
-        <div className="max-w-[1440px] mx-auto px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
-          <div>
-            ExergiaLab · Open-Access Energy Security, Exergy MRIO &amp; Sustainability Research Workbench
+      <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#0c1220]/90 backdrop-blur-xs mt-12 transition-colors">
+        <div className="max-w-[1440px] mx-auto px-6 py-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-[var(--font-serif)] text-sm font-semibold text-slate-900 dark:text-slate-100">
+                ExergiaLab
+              </span>
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="text-slate-600 dark:text-slate-400">
+                Samuel Asumadu Sarkodie · Independent Researcher
+              </span>
+              <a
+                href={ZENODO_DOI_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#d6d3cb] dark:border-[#b08d57]/35 bg-[#f9f8f4] dark:bg-[#151e30] font-mono text-[11px] text-[#8a6428] dark:text-[#d4af6a] hover:border-[#b08d57] transition-colors"
+              >
+                <span>DOI: 10.5281/zenodo.24768655</span>
+                <ExternalLink className="w-2.5 h-2.5" />
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyCitation}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#131c2e] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1b2840] transition-colors cursor-pointer"
+              >
+                {copiedCitation ? (
+                  <Check className="w-3 h-3 text-emerald-700" />
+                ) : (
+                  <Copy className="w-3 h-3 text-slate-500" />
+                )}
+                <span>{copiedCitation ? 'Citation Copied' : 'Copy Citation'}</span>
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Open-Access Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch &amp; Safe-Just Sustainability Workbench
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <button
