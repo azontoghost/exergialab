@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=2" />
+    <link rel="shortcut icon" href="./favicon.ico?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <meta name="theme-color" content="#0f0f0f" />
+    <title>ExergiaLab — Global Energy Security, Exergy MRIO & Sustainability Workbench</title>
+    <meta name="description" content="Interactive scientific modeling workbench and polyglot (Python, R, Stata) databank generator for DE-ESI, Exergy-Weighted MRIO & Dynamic EROI, Hourly ERA5 Marginal Footprints, SJ-ESI, and Bayesian Balance Harmonization." />
+    <meta name="keywords" content="ExergiaLab, DE-ESI, SJ-ESI, Dual-Era Energy Security Index, Safe and Just Energy Sustainability Index, Carnot Exergy MRIO, Hourly ERA5 Dispatch, Bayesian TPES, energy economics" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Samuel Asumadu Sarkodie" />
+    <meta name="citation_doi" content="10.5281/zenodo.24768655" />
+    <meta property="og:title" content="ExergiaLab — Global Energy Security, Exergy MRIO & Sustainability Workbench" />
+    <meta property="og:description" content="Interactive scientific modeling workbench and polyglot (Python, R, Stata) databank generator for DE-ESI, Exergy-Weighted MRIO & Dynamic EROI, Hourly ERA5 Marginal Footprints, SJ-ESI, and Bayesian Balance Harmonization." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ExergiaLab" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ExergiaLab — Global Energy Security, Exergy MRIO & Sustainability Workbench" />
+    <meta name="twitter:description" content="Interactive scientific modeling workbench for DE-ESI, Carnot Exergy MRIO, Hourly ERA5 Marginal Footprints, SJ-ESI, and Bayesian Energy Balance Harmonization." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "ExergiaLab",
+            "applicationCategory": "ScientificApplication",
+            "operatingSystem": "All",
+            "description": "Open-access global energy security (DE-ESI), Carnot Exergy MRIO, hourly ERA5 marginal dispatch, safe & just sustainability (SJ-ESI), and Bayesian energy balance harmonization workbench across 250 ISO-3166 territories.",
+            "identifier": "https://doi.org/10.5281/zenodo.24768655",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "ExergiaLab",
+                "item": "https://azontoghost.github.io/exergialab/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Global Energy Indices",
+                "item": "https://azontoghost.github.io/exergialab/?tab=indices"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('exergialab-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f0f0f' : '#e8e3dc');
+        } catch (_e) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      })();
+    </script>
+    <script>
+      (function () {
+        function isExtensionSource(str) {
+          return typeof str === 'string' && (str.includes('chrome-extension://') || str.includes('moz-extension://'));
+        }
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (isExtensionSource(event.filename) || isExtensionSource(event.error && event.error.stack)) {
+              event.stopImmediatePropagation();
+              event.preventDefault();
+            }
+          },
+          true
+        );
+        window.addEventListener(
+          'unhandledrejection',
+          function (event) {
+            var reason = event.reason;
+            var stack = reason && (reason.stack || String(reason));
+            if (isExtensionSource(stack) || (typeof stack === 'string' && stack.includes('Failed to connect to MetaMask'))) {
+              event.stopImmediatePropagation();
+              event.preventDefault();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-CAs2Oyoa.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-1eR2KU_l.css">
+  </head>
+  <body class="bg-[var(--bg-canvas)] text-[var(--ink-primary)] antialiased selection:bg-[#dc2626]/20 selection:text-[#991b1b] dark:selection:bg-[#dc2626]/40 dark:selection:text-[#fef2f2]">
+    <div id="root"></div>
+  </body>
+</html>
+
