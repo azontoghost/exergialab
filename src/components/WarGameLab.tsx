@@ -44,7 +44,7 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
 
   useEffect(() => {
     let active = true;
-    fetch('/data/exergialab_live.json')
+    fetch(`${import.meta.env.BASE_URL}data/exergialab_live.json`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<LiveEmpiricalBundle>;
