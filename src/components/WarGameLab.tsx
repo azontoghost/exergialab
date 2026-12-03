@@ -143,8 +143,16 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
 
   const loadShockData = useMemo(() => {
     if (!bundle) return [];
+    type ValidLoadShockRow = LiveEmpiricalBundle['load_shock_counterfactuals'][number] & {
+      distortion_pct: number;
+    };
     return bundle.load_shock_counterfactuals
-      .filter((r) => r.load_archetype === loadArchetype)
+      .filter(
+        (r): r is ValidLoadShockRow =>
+          r.load_archetype === loadArchetype &&
+          r.distortion_pct !== null &&
+          Number.isFinite(r.distortion_pct)
+      )
       .sort((a, b) => Math.abs(b.distortion_pct) - Math.abs(a.distortion_pct))
       .slice(0, 14);
   }, [bundle, loadArchetype]);

@@ -8,6 +8,7 @@ War-Game, Mineral-EROI Feedback, Hourly Marginal Dispatch, and Causal Evidence t
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 import pandas as pd
 
@@ -19,14 +20,43 @@ OUT_TABLES = BASE_DIR / "output" / "tables"
 OUT_JSON = ROOT_DIR / "public" / "data" / "exergialab_live.json"
 
 
+def sanitize_json(obj):
+    """Recursively convert non-finite floats (NaN/Inf) to None for RFC-8259 JSON."""
+    if hasattr(obj, "item"):
+        obj = obj.item()
+    if isinstance(obj, dict):
+        return {k: sanitize_json(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [sanitize_json(v) for v in obj]
+    if obj is None:
+        return None
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    try:
+        if pd.isna(obj):
+            return None
+    except (TypeError, ValueError):
+        pass
+    return obj
+
+
 def clean_records(df: pd.DataFrame) -> list[dict]:
-    records = df.where(pd.notnull(df), None).to_dict("records")
+    records = df.to_dict("records")
     cleaned = []
     for rec in records:
         row = {}
         for k, v in rec.items():
             if hasattr(v, "item"):
                 v = v.item()
+            if v is None or (isinstance(v, float) and not math.isfinite(v)):
+                row[k] = None
+                continue
+            try:
+                if pd.isna(v):
+                    row[k] = None
+                    continue
+            except (TypeError, ValueError):
+                pass
             if isinstance(v, float):
                 row[k] = round(v, 4)
             else:
@@ -99,7 +129,8 @@ def main() -> None:
         "advanced_econometrics": adv_econ,
     }
 
-    OUT_JSON.write_text(json.dumps(bundle, separators=(",", ":")), encoding="utf-8")
+    bundle = sanitize_json(bundle)
+    OUT_JSON.write_text(json.dumps(bundle, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     size_kb = OUT_JSON.stat().st_size / 1024.0
     print(f"Exported live empirical bundle ({size_kb:.1f} KB, {len(cs)} economies) -> {OUT_JSON}")
 

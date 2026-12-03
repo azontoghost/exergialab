@@ -377,19 +377,19 @@ export interface LiveEmpiricalBundle {
   hourly_marginal: {
     iso3_code: string;
     region_id: string;
-    annual_avg_ef_g_kwh: number;
+    annual_avg_ef_g_kwh: number | null;
     hourly_marginal_ef_g_kwh: number;
     binned_slope_mef_g_kwh: number;
-    marginal_premium_pct: number;
+    marginal_premium_pct: number | null;
     vre_surplus_hour_share: number;
   }[];
   load_shock_counterfactuals: {
     iso3_code: string;
     load_archetype: string;
-    annual_avg_ef_g_kwh: number;
+    annual_avg_ef_g_kwh: number | null;
     true_marginal_ef_g_kwh: number;
-    distortion_pct: number;
-    delta_tco2_per_gwh: number;
+    distortion_pct: number | null;
+    delta_tco2_per_gwh: number | null;
   }[];
   chokepoints: {
     chokepoint: string;
