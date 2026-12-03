@@ -160,7 +160,7 @@ export function IndicesWorkbench({
   const [sortDesc, setSortDesc] = useState(true);
   const [showFormulas, setShowFormulas] = useState(false);
   const [showMonteCarlo, setShowMonteCarlo] = useState(true);
-  const [visualMode, setVisualMode] = useState<'quadrant' | 'map'>('quadrant');
+  const [visualMode, setVisualMode] = useState<'quadrant' | 'map'>('map');
   const [copiedLink, setCopiedLink] = useState(false);
   const [pageSize, setPageSize] = useState<number>(25);
   const [pageIndex, setPageIndex] = useState<number>(0);
@@ -1050,19 +1050,6 @@ export function IndicesWorkbench({
                   >
                     <button
                       type="button"
-                      aria-pressed={visualMode === 'quadrant'}
-                      onClick={() => setVisualMode('quadrant')}
-                      className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded cursor-pointer ${
-                        visualMode === 'quadrant'
-                          ? 'bg-white text-slate-950 shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-950'
-                      }`}
-                    >
-                      <ScatterChart className="w-3 h-3" aria-hidden="true" />
-                      <span>Quadrant</span>
-                    </button>
-                    <button
-                      type="button"
                       aria-pressed={visualMode === 'map'}
                       onClick={() => setVisualMode('map')}
                       className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded cursor-pointer ${
@@ -1073,6 +1060,19 @@ export function IndicesWorkbench({
                     >
                       <Globe className="w-3 h-3" aria-hidden="true" />
                       <span>World Map</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={visualMode === 'quadrant'}
+                      onClick={() => setVisualMode('quadrant')}
+                      className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded cursor-pointer ${
+                        visualMode === 'quadrant'
+                          ? 'bg-white text-slate-950 shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-950'
+                      }`}
+                    >
+                      <ScatterChart className="w-3 h-3" aria-hidden="true" />
+                      <span>Quadrant</span>
                     </button>
                   </div>
 
