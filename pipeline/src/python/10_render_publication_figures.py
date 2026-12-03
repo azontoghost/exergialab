@@ -327,7 +327,7 @@ def render_fig4_hourly_distortion(era5_df: pd.DataFrame, load_shocks: pd.DataFra
     ax2.set_yticklabels(focus, fontsize=7.0, fontweight="bold")
     ax2.set_title("B. Hourly MEF vs. Annual-Avg Error (%)", fontsize=8.3, fontweight="bold", color=PALETTE["obsidian"], loc="left")
     ax2.set_xlabel("(Hourly MEF - Annual EF) / Annual EF (%)", fontsize=7.5)
-    ax2.legend(loc="lower right", fontsize=6.4, frameon=True, facecolor="#ffffff", edgecolor=PALETTE["alabaster_border"])
+    ax2.legend(loc="upper right", fontsize=6.4, frameon=True, facecolor="#ffffff", edgecolor=PALETTE["alabaster_border"])
     ax2.tick_params(labelsize=7.0)
 
     save_both(fig, f"fig4_era5_dunkelflaute_{int(width_mm)}mm")
