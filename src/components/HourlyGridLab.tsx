@@ -13,6 +13,7 @@ import {
   YAxis,
 } from 'recharts';
 import { simulateHourlyEra5Grid } from '../engine/mathEngine';
+import { useChartTheme } from '../hooks/useChartTheme';
 import type {
   CountryEnergyProfile,
   Era5PhysicsParams,
@@ -20,6 +21,7 @@ import type {
   ModelParameters,
   SeasonProfile,
 } from '../types/energy';
+import { InfoTooltip } from './InfoTooltip';
 import { MathFormula, toSciTex } from './MathFormula';
 
 interface HourlyGridLabProps {
@@ -51,6 +53,7 @@ export function HourlyGridLab({
   onSelectIso,
   onUpdateParams,
 }: HourlyGridLabProps) {
+  const chartTheme = useChartTheme();
   const [season, setSeason] = useState<SeasonProfile>('winter_dunkelflaute');
   const [loadAdder, setLoadAdder] = useState<LoadAdderType>('ai_datacenter');
   const [addedPeakMw, setAddedPeakMw] = useState(250);
@@ -443,8 +446,11 @@ export function HourlyGridLab({
           <section className="bg-white border border-slate-200 rounded-lg p-5">
             <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
               <div>
-                <h2 className="text-sm font-semibold text-slate-950">
-                  Hourly Marginal (MEF) vs. Average (AEF) Grid Carbon Intensity — {country.name}
+                <h2 className="text-sm font-semibold text-slate-950 flex items-center gap-1.5">
+                  <span>
+                    Hourly Marginal (MEF) vs. Average (AEF) Grid Carbon Intensity — {country.name}
+                  </span>
+                  <InfoTooltip termKey="mefAef" />
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Shaded rose intervals indicate Dunkelflaute hours (
@@ -460,31 +466,34 @@ export function HourlyGridLab({
             <div className="h-[275px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={sim.points} margin={{ top: 8, right: 18, bottom: 8, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} />
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 11, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
+                    stroke={chartTheme.axisStroke}
+                    tick={{ fontSize: 11, fill: chartTheme.axisTickFill, fontFamily: 'IBM Plex Mono' }}
                     interval={2}
                   />
                   <YAxis
                     yAxisId="ef"
-                    tick={{ fontSize: 11, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
+                    stroke={chartTheme.axisStroke}
+                    tick={{ fontSize: 11, fill: chartTheme.axisTickFill, fontFamily: 'IBM Plex Mono' }}
                     label={{
                       value: 'gCO₂e / kWh',
                       angle: -90,
                       position: 'insideLeft',
-                      style: { fontSize: 11, fill: '#475569' },
+                      style: { fontSize: 11, fill: chartTheme.axisTitleFill },
                     }}
                   />
                   <YAxis
                     yAxisId="load"
                     orientation="right"
-                    tick={{ fontSize: 11, fill: '#0f766e', fontFamily: 'IBM Plex Mono' }}
+                    stroke={chartTheme.axisStroke}
+                    tick={{ fontSize: 11, fill: '#14b8a6', fontFamily: 'IBM Plex Mono' }}
                     label={{
                       value: 'Added Load (GW)',
                       angle: 90,
                       position: 'insideRight',
-                      style: { fontSize: 11, fill: '#0f766e' },
+                      style: { fontSize: 11, fill: '#14b8a6' },
                     }}
                   />
                   {dunkelflauteSpans.map((sp, idx) => (
@@ -493,21 +502,22 @@ export function HourlyGridLab({
                       yAxisId="ef"
                       x1={sp.start}
                       x2={sp.end}
-                      fill="#ffe4e6"
-                      fillOpacity={0.55}
+                      fill={chartTheme.dunkelflauteFill}
+                      fillOpacity={chartTheme.dunkelflauteOpacity}
                     />
                   ))}
                   <Tooltip
-                    contentStyle={{ fontSize: 12, fontFamily: 'IBM Plex Mono', borderRadius: 6 }}
+                    contentStyle={chartTheme.tooltipStyle}
+                    labelStyle={chartTheme.tooltipLabelStyle}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend wrapperStyle={chartTheme.legendStyle} />
                   <Area
                     yAxisId="load"
                     type="monotone"
                     dataKey="addedLoadGw"
                     name="New Electrified Load (GW)"
                     fill="#0f766e"
-                    fillOpacity={0.14}
+                    fillOpacity={0.16}
                     stroke="#0f766e"
                     strokeWidth={1.5}
                   />
@@ -549,14 +559,24 @@ export function HourlyGridLab({
               <div className="h-[225px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={sim.points} margin={{ top: 8, right: 12, bottom: 4, left: -12 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#475569', fontFamily: 'IBM Plex Mono' }} interval={3} />
-                    <YAxis domain={[0, 1]} tick={{ fontSize: 10, fill: '#475569', fontFamily: 'IBM Plex Mono' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} />
+                    <XAxis
+                      dataKey="label"
+                      stroke={chartTheme.axisStroke}
+                      tick={{ fontSize: 10, fill: chartTheme.axisTickFill, fontFamily: 'IBM Plex Mono' }}
+                      interval={3}
+                    />
+                    <YAxis
+                      domain={[0, 1]}
+                      stroke={chartTheme.axisStroke}
+                      tick={{ fontSize: 10, fill: chartTheme.axisTickFill, fontFamily: 'IBM Plex Mono' }}
+                    />
                     <Tooltip
                       formatter={(val, name) => [`${(Number(val ?? 0) * 100).toFixed(1)}%`, String(name ?? '')]}
-                      contentStyle={{ fontSize: 12, fontFamily: 'IBM Plex Mono', borderRadius: 6 }}
+                      contentStyle={chartTheme.tooltipStyle}
+                      labelStyle={chartTheme.tooltipLabelStyle}
                     />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Legend wrapperStyle={chartTheme.legendStyle} />
                     <Area type="monotone" dataKey="cfWind" name="Wind CF" stroke="#1d4ed8" fill="#1d4ed8" fillOpacity={0.14} strokeWidth={2} />
                     <Area type="monotone" dataKey="cfSolar" name="Solar PV CF" stroke="#d97706" fill="#d97706" fillOpacity={0.18} strokeWidth={2} />
                   </AreaChart>
@@ -576,14 +596,23 @@ export function HourlyGridLab({
               <div className="h-[225px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={sim.points} margin={{ top: 8, right: 12, bottom: 4, left: -8 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#475569', fontFamily: 'IBM Plex Mono' }} interval={3} />
-                    <YAxis tick={{ fontSize: 10, fill: '#475569', fontFamily: 'IBM Plex Mono' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} />
+                    <XAxis
+                      dataKey="label"
+                      stroke={chartTheme.axisStroke}
+                      tick={{ fontSize: 10, fill: chartTheme.axisTickFill, fontFamily: 'IBM Plex Mono' }}
+                      interval={3}
+                    />
+                    <YAxis
+                      stroke={chartTheme.axisStroke}
+                      tick={{ fontSize: 10, fill: chartTheme.axisTickFill, fontFamily: 'IBM Plex Mono' }}
+                    />
                     <Tooltip
                       formatter={(val, name) => [`${Number(val ?? 0).toFixed(1)} GW`, String(name ?? '')]}
-                      contentStyle={{ fontSize: 12, fontFamily: 'IBM Plex Mono', borderRadius: 6 }}
+                      contentStyle={chartTheme.tooltipStyle}
+                      labelStyle={chartTheme.tooltipLabelStyle}
                     />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Legend wrapperStyle={chartTheme.legendStyle} />
                     <Area type="monotone" stackId="1" dataKey="baseloadGenGw" name="Nuclear/Hydro" stroke="#0f766e" fill="#0f766e" fillOpacity={0.65} />
                     <Area type="monotone" stackId="1" dataKey="windGenGw" name="Wind" stroke="#1d4ed8" fill="#1d4ed8" fillOpacity={0.65} />
                     <Area type="monotone" stackId="1" dataKey="solarGenGw" name="Solar PV" stroke="#d97706" fill="#d97706" fillOpacity={0.65} />

@@ -264,7 +264,7 @@ export function computeBayesianHarmonizer(country: CountryEnergyProfile): {
     obs.reduce((acc, o) => acc + Math.pow(o.val - posteriorMeanEj, 2), 0) / (obs.length - 1);
   const posteriorSdEj = Math.sqrt(1 / tauSum + betweenSourceVar * 0.28);
 
-  const ciLowEj = Math.max(0.05, posteriorMeanEj - 1.96 * posteriorSdEj);
+  const ciLowEj = Math.max(posteriorMeanEj * 0.05, posteriorMeanEj - 1.96 * posteriorSdEj);
   const ciHighEj = posteriorMeanEj + 1.96 * posteriorSdEj;
   const relativeUncertaintyPct = ((ciHighEj - ciLowEj) / (2 * posteriorMeanEj)) * 100;
   const informalBiomassEj = posteriorMeanEj * b.informalBiomassShare;

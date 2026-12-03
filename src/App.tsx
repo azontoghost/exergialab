@@ -1,28 +1,53 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Copy, ExternalLink } from 'lucide-react';
 import { CodeDatabankLab } from './components/CodeDatabankLab';
+import { CommandPalette } from './components/CommandPalette';
+import { CompareCountriesModal } from './components/CompareCountriesModal';
 import { CsvUploadModal } from './components/CsvUploadModal';
+import { EmbeddedScorecardView } from './components/EmbeddedScorecardView';
 import { ExergyMrioLab } from './components/ExergyMrioLab';
 import { ExportModal } from './components/ExportModal';
 import { HarmonizerLab } from './components/HarmonizerLab';
 import { Header } from './components/Header';
 import { HourlyGridLab } from './components/HourlyGridLab';
 import { IndicesWorkbench } from './components/IndicesWorkbench';
+import { MobileBriefingView } from './components/MobileBriefingView';
+import { PolicyBriefModal } from './components/PolicyBriefModal';
 import { ReproduceDrawer } from './components/ReproduceDrawer';
 import { ScorecardEmbedModal } from './components/ScorecardEmbedModal';
+import { SensitivitySweeperModal } from './components/SensitivitySweeperModal';
+import { TeachingLabModal } from './components/TeachingLabModal';
 import { WarGameLab } from './components/WarGameLab';
 import {
   DEFAULT_MODEL_PARAMETERS,
   GLOBAL_COUNTRIES,
   SHOCK_SCENARIOS,
 } from './data/globalEnergyDataset';
+import type { GuidedPolicyStory } from './data/guidedPresets';
 import {
   computeAllCountries,
   computeConservationAudit,
-  runMonteCarloSensitivity,
 } from './engine/mathEngine';
-import { buildShareableScenarioUrl, decodeScenarioFromUrl } from './engine/urlState';
-import type { CountryEnergyProfile, ModelParameters, WorkspaceTab } from './types/energy';
+import {
+  listStoredPortfolios,
+  loadScenarioBookmarks,
+  persistScenarioBookmarks,
+  type SavedScenarioBookmark,
+} from './engine/portfolioStorage';
+import {
+  buildShareableScenarioUrl,
+  decodeScenarioFromUrl,
+  type WarGameUrlState,
+} from './engine/urlState';
+import { useMonteCarloWorker } from './hooks/useMonteCarloWorker';
+import type {
+  CountryEnergyProfile,
+  LiveEconomyRow,
+  LiveEmpiricalBundle,
+  ModelParameters,
+  RegionGroup,
+  WorkspaceTab,
+} from './types/energy';
 
 function cloneParams(p: ModelParameters): ModelParameters {
   return {
@@ -39,15 +64,57 @@ const APA_CITATION =
 export default function App() {
   const initialUrl = useMemo(() => decodeScenarioFromUrl(), []);
 
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('indices');
+  // Lightweight responsive iframe embed mode (`/embed/scorecard/:iso`)
+  if (initialUrl.isEmbedScorecard) {
+    return (
+      <EmbeddedScorecardView
+        initialIso={initialUrl.selectedIso}
+        initialParams={initialUrl.params}
+      />
+    );
+  }
+
+  return <ExergiaLabWorkspace initialUrl={initialUrl} />;
+}
+
+function ExergiaLabWorkspace({
+  initialUrl,
+}: {
+  initialUrl: ReturnType<typeof decodeScenarioFromUrl>;
+}) {
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialUrl.activeTab);
+  const [regionFilter, setRegionFilter] = useState<RegionGroup>(initialUrl.regionFilter);
   const [params, setParams] = useState<ModelParameters>(initialUrl.params);
   const [selectedIso, setSelectedIso] = useState<string>(initialUrl.selectedIso);
+  const [compareIso, setCompareIso] = useState<string>(
+    initialUrl.compareIso ?? (initialUrl.selectedIso === 'FRA' ? 'DEU' : 'FRA')
+  );
+  const [warGameState, setWarGameState] = useState<WarGameUrlState>(initialUrl.warGame);
   const [customProfiles, setCustomProfiles] = useState<CountryEnergyProfile[]>([]);
+  const [bookmarks, setBookmarks] = useState<SavedScenarioBookmark[]>(() =>
+    loadScenarioBookmarks()
+  );
+  const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
+  const [liveEconomyMap, setLiveEconomyMap] = useState<Map<string, LiveEconomyRow>>(
+    () => new Map()
+  );
 
+  // Mobile Briefing Mode defaults on for narrow phone viewports without explicit URL scenario
+  const [mobileBriefingMode, setMobileBriefingMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth < 768 && !initialUrl.hasUrlScenario && initialUrl.activeTab === 'indices';
+  });
+
+  // Modals & Drawers
   const [exportOpen, setExportOpen] = useState(false);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [scorecardOpen, setScorecardOpen] = useState(false);
   const [reproduceOpen, setReproduceOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [h2hOpen, setH2hOpen] = useState<boolean>(Boolean(initialUrl.compareIso));
+  const [policyBriefOpen, setPolicyBriefOpen] = useState(false);
+  const [sweeperOpen, setSweeperOpen] = useState(false);
+  const [teachingLabOpen, setTeachingLabOpen] = useState(false);
   const [copiedCitation, setCopiedCitation] = useState(false);
 
   // Compare Scenario state: pinned baseline parameters overlaid against live active parameters
@@ -60,6 +127,56 @@ export default function App() {
       ? `${SHOCK_SCENARIOS[initialUrl.baselineParams.shockScenario].shortLabel} (SCC $${initialUrl.baselineParams.sccUsdPerTonne}/t)`
       : '2025 Baseline Calibration'
   );
+
+  // Global ⌘K / Ctrl+K keyboard shortcut for Command Palette
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Auto-restore latest custom CSV portfolio from IndexedDB & fetch live provenance map
+  useEffect(() => {
+    let active = true;
+    listStoredPortfolios()
+      .then((records) => {
+        if (active && records.length > 0 && records[0].profiles.length > 0) {
+          setCustomProfiles(records[0].profiles);
+        }
+      })
+      .catch(() => {
+        // IndexedDB unavailable
+      });
+
+    fetch('/data/exergialab_live.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((bundle: LiveEmpiricalBundle | null) => {
+        if (!active || !bundle?.economies) return;
+        const map = new Map<string, LiveEconomyRow>();
+        for (const row of bundle.economies) {
+          map.set(row.iso3_code, row);
+        }
+        setLiveEconomyMap(map);
+      })
+      .catch(() => {
+        // Offline or unavailable
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persist Scenario Bookmarks to localStorage
+  const handleChangeBookmarks = useCallback((next: SavedScenarioBookmark[]) => {
+    setBookmarks(next);
+    persistScenarioBookmarks(next);
+  }, []);
 
   const allCountries = useMemo(
     () => [...GLOBAL_COUNTRIES, ...customProfiles],
@@ -76,10 +193,14 @@ export default function App() {
     [allCountries, baselineParams]
   );
 
-  const mcSummaries = useMemo(
-    () => runMonteCarloSensitivity(allCountries, params, 250),
-    [allCountries, params]
-  );
+  // Offloaded Web Worker Monte Carlo Sensitivity (250 Fast / 1,000 Publication Precision)
+  const {
+    summaries: mcSummaries,
+    isComputing: mcComputing,
+    durationMs: mcDurationMs,
+    draws: mcDraws,
+    setDraws: setMcDraws,
+  } = useMonteCarloWorker(allCountries, params, 250);
 
   const conservationAudit = useMemo(
     () => computeConservationAudit(allCountries, params),
@@ -87,13 +208,34 @@ export default function App() {
   );
 
   const shareUrl = useMemo(
-    () => buildShareableScenarioUrl(params, selectedIso, compareEnabled, baselineParams),
-    [params, selectedIso, compareEnabled, baselineParams]
+    () =>
+      buildShareableScenarioUrl(params, selectedIso, compareEnabled, baselineParams, {
+        activeTab,
+        regionFilter,
+        warGame: warGameState,
+        compareIso: h2hOpen ? compareIso : null,
+      }),
+    [
+      params,
+      selectedIso,
+      compareEnabled,
+      baselineParams,
+      activeTab,
+      regionFilter,
+      warGameState,
+      h2hOpen,
+      compareIso,
+    ]
   );
 
   const selectedResult = useMemo(
     () => computedResults.find((r) => r.iso3 === selectedIso) ?? computedResults[0],
     [computedResults, selectedIso]
+  );
+
+  const selectedCountry = useMemo(
+    () => allCountries.find((c) => c.iso3 === selectedIso) ?? allCountries[0],
+    [allCountries, selectedIso]
   );
 
   const selectedMc = useMemo(
@@ -103,6 +245,7 @@ export default function App() {
 
   const handleResetParams = () => {
     setParams(DEFAULT_MODEL_PARAMETERS);
+    setActiveStoryId(null);
   };
 
   const handleToggleCompare = () => {
@@ -136,6 +279,40 @@ export default function App() {
     setBaselineLabel(
       `${SHOCK_SCENARIOS[prevActive.shockScenario].shortLabel} (SCC $${prevActive.sccUsdPerTonne}/t)`
     );
+  };
+
+  const handleApplyGuidedStory = (story: GuidedPolicyStory) => {
+    setActiveStoryId(story.id);
+    if (story.pinBaselineFirst) {
+      const base = cloneParams(DEFAULT_MODEL_PARAMETERS);
+      setBaselineParams(base);
+      setBaselineLabel('2025 Baseline Calibration (SCC $185/t)');
+      setCompareEnabled(true);
+    }
+    setParams({
+      ...cloneParams(DEFAULT_MODEL_PARAMETERS),
+      ...story.paramPatch,
+    });
+    if (story.warGamePatch) {
+      setWarGameState({ ...story.warGamePatch });
+    }
+    setSelectedIso(story.focusIso);
+    if (story.compareIso) {
+      setCompareIso(story.compareIso);
+    }
+    setActiveTab(story.targetTab);
+    setMobileBriefingMode(false);
+  };
+
+  const handleLoadTeachingPreset = (
+    lockedParams: ModelParameters,
+    tab: WorkspaceTab,
+    focusIso: string
+  ) => {
+    setParams(cloneParams(lockedParams));
+    setSelectedIso(focusIso);
+    setActiveTab(tab);
+    setMobileBriefingMode(false);
   };
 
   const handleApplyCustomCsv = (profiles: CountryEnergyProfile[]) => {
@@ -186,9 +363,13 @@ export default function App() {
 
       <Header
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={(tab) => {
+          setActiveTab(tab);
+          if (tab !== 'indices') setMobileBriefingMode(false);
+        }}
         onOpenExport={() => setExportOpen(true)}
         onOpenReproduce={() => setReproduceOpen(true)}
+        onOpenCommandPalette={() => setCommandOpen(true)}
       />
 
       <main
@@ -198,29 +379,58 @@ export default function App() {
         aria-labelledby={`tab-${activeTab}`}
         className="flex-1 outline-none"
       >
-        {activeTab === 'indices' && (
+        {activeTab === 'indices' && mobileBriefingMode && selectedCountry && selectedResult ? (
+          <MobileBriefingView
+            countries={allCountries}
+            results={computedResults}
+            selectedCountry={selectedCountry}
+            selectedResult={selectedResult}
+            onSelectIso={setSelectedIso}
+            onOpenScorecard={() => setScorecardOpen(true)}
+            onOpenH2H={() => setH2hOpen(true)}
+            onOpenPolicyBrief={() => setPolicyBriefOpen(true)}
+            onSwitchToFullWorkbench={() => setMobileBriefingMode(false)}
+          />
+        ) : activeTab === 'indices' ? (
           <IndicesWorkbench
             countries={allCountries}
             customCount={customProfiles.length}
             params={params}
             results={computedResults}
             mcSummaries={mcSummaries}
+            mcDraws={mcDraws}
+            onChangeMcDraws={setMcDraws}
+            mcComputing={mcComputing}
+            mcDurationMs={mcDurationMs}
             selectedIso={selectedIso}
             onSelectIso={setSelectedIso}
+            regionFilter={regionFilter}
+            onChangeRegionFilter={setRegionFilter}
             onUpdateParams={setParams}
+            onLoadParams={(loaded) => setParams(cloneParams(loaded))}
             onResetParams={handleResetParams}
             compareEnabled={compareEnabled}
             baselineParams={baselineParams}
             baselineResults={baselineResults}
             baselineLabel={baselineLabel}
             shareUrl={shareUrl}
+            activeStoryId={activeStoryId}
+            onApplyStory={handleApplyGuidedStory}
+            bookmarks={bookmarks}
+            onChangeBookmarks={handleChangeBookmarks}
+            liveEconomyMap={liveEconomyMap}
             onToggleCompare={handleToggleCompare}
             onPinBaseline={handlePinCurrentAsBaseline}
             onSwapScenarios={handleSwapScenarios}
             onOpenCsvUpload={() => setCsvModalOpen(true)}
             onOpenScorecard={() => setScorecardOpen(true)}
+            onOpenH2H={() => setH2hOpen(true)}
+            onOpenPolicyBrief={() => setPolicyBriefOpen(true)}
+            onOpenSweeper={() => setSweeperOpen(true)}
+            onOpenTeachingLab={() => setTeachingLabOpen(true)}
+            onEnableMobileBriefing={() => setMobileBriefingMode(true)}
           />
-        )}
+        ) : null}
 
         {activeTab === 'mrio' && (
           <ExergyMrioLab
@@ -254,6 +464,8 @@ export default function App() {
             selectedIso={selectedIso}
             onSelectIso={setSelectedIso}
             onOpenScorecard={() => setScorecardOpen(true)}
+            warGameState={warGameState}
+            onChangeWarGameState={setWarGameState}
           />
         )}
 
@@ -273,15 +485,15 @@ export default function App() {
               <span className="font-[var(--font-serif)] text-sm font-semibold text-slate-900 dark:text-slate-100">
                 ExergiaLab
               </span>
-              <span aria-hidden="true" className="text-slate-400 dark:text-slate-600">·</span>
-              <span className="text-slate-700 dark:text-slate-300">
+              <span aria-hidden="true" className="text-slate-400 dark:text-slate-400">·</span>
+              <span className="text-slate-700 dark:text-slate-200">
                 Samuel Asumadu Sarkodie · Independent Researcher
               </span>
               <a
                 href={ZENODO_DOI_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#d6d3cb] dark:border-[#b08d57]/35 bg-[#f9f8f4] dark:bg-[#151e30] font-mono text-[11px] text-[#78551f] dark:text-[#e2c07d] hover:border-[#b08d57] transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#d6d3cb] dark:border-[#b08d57]/35 bg-[#f9f8f4] dark:bg-[#151e30] font-mono text-[11px] text-[#78551f] dark:text-[#e6c687] hover:border-[#b08d57] transition-colors"
               >
                 <span>DOI: 10.5281/zenodo.24768655</span>
                 <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
@@ -294,16 +506,23 @@ export default function App() {
                 {copiedCitation ? (
                   <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 ) : (
-                  <Copy className="w-3 h-3 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                  <Copy className="w-3 h-3 text-slate-500 dark:text-slate-300" aria-hidden="true" />
                 )}
                 <span>{copiedCitation ? 'Citation Copied' : 'Copy Citation'}</span>
               </button>
             </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">
+            <p className="text-[11px] text-slate-600 dark:text-slate-300">
               Open-Access Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch &amp; Safe-Just Sustainability Workbench
             </p>
           </div>
           <nav aria-label="Footer quick links" className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setTeachingLabOpen(true)}
+              className="py-1 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
+            >
+              Teaching Lab
+            </button>
             <button
               type="button"
               onClick={() => setActiveTab('harmonizer')}
@@ -316,7 +535,7 @@ export default function App() {
               onClick={() => setActiveTab('databank')}
               className="py-1 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
             >
-              Python · R · Stata · CI &amp; Packages
+              REST API · Python · R · Stata
             </button>
             <button
               type="button"
@@ -328,6 +547,62 @@ export default function App() {
           </nav>
         </div>
       </footer>
+
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        results={computedResults}
+        onSelectIso={(iso) => {
+          setSelectedIso(iso);
+        }}
+        onSelectTab={(tab) => {
+          setActiveTab(tab);
+          if (tab !== 'indices') setMobileBriefingMode(false);
+        }}
+        onToggleCompareBaseline={handleToggleCompare}
+        compareEnabled={compareEnabled}
+        onOpenH2H={() => setH2hOpen(true)}
+        onOpenScorecard={() => setScorecardOpen(true)}
+        onOpenPolicyBrief={() => setPolicyBriefOpen(true)}
+        onOpenSweeper={() => setSweeperOpen(true)}
+        onOpenTeachingLab={() => setTeachingLabOpen(true)}
+        onOpenCsvUpload={() => setCsvModalOpen(true)}
+      />
+
+      <CompareCountriesModal
+        isOpen={h2hOpen}
+        onClose={() => setH2hOpen(false)}
+        results={computedResults}
+        params={params}
+        isoA={selectedIso}
+        isoB={compareIso}
+        onChangeIsoA={setSelectedIso}
+        onChangeIsoB={setCompareIso}
+      />
+
+      <PolicyBriefModal
+        isOpen={policyBriefOpen}
+        onClose={() => setPolicyBriefOpen(false)}
+        country={selectedCountry}
+        result={selectedResult}
+        mcSummary={selectedMc}
+        allResults={computedResults}
+        params={params}
+      />
+
+      <SensitivitySweeperModal
+        isOpen={sweeperOpen}
+        onClose={() => setSweeperOpen(false)}
+        countries={allCountries}
+        params={params}
+        selectedIso={selectedIso}
+      />
+
+      <TeachingLabModal
+        isOpen={teachingLabOpen}
+        onClose={() => setTeachingLabOpen(false)}
+        onLoadPreset={handleLoadTeachingPreset}
+      />
 
       <ExportModal
         isOpen={exportOpen}

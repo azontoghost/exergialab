@@ -5,6 +5,7 @@ import {
   downloadPng300Dpi,
   downloadSvgString,
 } from '../engine/publicationExport';
+import type { MonteCarloDrawsMode } from '../hooks/useMonteCarloWorker';
 import type { ModelParameters, MonteCarloCountrySummary } from '../types/energy';
 
 interface MonteCarloRankChartProps {
@@ -12,6 +13,10 @@ interface MonteCarloRankChartProps {
   params: ModelParameters;
   selectedIso: string;
   onSelectIso: (iso3: string) => void;
+  draws?: MonteCarloDrawsMode;
+  onChangeDraws?: (draws: MonteCarloDrawsMode) => void;
+  isComputing?: boolean;
+  durationMs?: number | null;
 }
 
 export function MonteCarloRankChart({
@@ -19,6 +24,10 @@ export function MonteCarloRankChart({
   params,
   selectedIso,
   onSelectIso,
+  draws = 250,
+  onChangeDraws,
+  isComputing = false,
+  durationMs = null,
 }: MonteCarloRankChartProps) {
   const [metric, setMetric] = useState<'de' | 'sj'>('de');
   const [sliceMode, setSliceMode] = useState<'top25' | 'around' | 'bottom25' | 'all'>('top25');
@@ -96,11 +105,11 @@ export function MonteCarloRankChart({
     const label = metric === 'de' ? 'DE-ESI' : 'SJ-ESI';
     const svgStr = buildPublicationSvg(
       svgRef.current,
-      `${label} Monte Carlo Rank Confidence Intervals (N=250 Draws)`,
+      `${label} Monte Carlo Rank Confidence Intervals (N=${draws.toLocaleString()} Draws)`,
       `Showing ${visibleRows.length} of ${nTotal} territories · 50% IQR band & 95% CI whisker`,
       params
     );
-    downloadSvgString(`exergialab_mc_rank_ci_${metric}_${params.shockScenario}.svg`, svgStr);
+    downloadSvgString(`exergialab_mc_rank_ci_${metric}_${draws}_${params.shockScenario}.svg`, svgStr);
   };
 
   const handleExportPng = async () => {
@@ -108,11 +117,11 @@ export function MonteCarloRankChart({
     const label = metric === 'de' ? 'DE-ESI' : 'SJ-ESI';
     const svgStr = buildPublicationSvg(
       svgRef.current,
-      `${label} Monte Carlo Rank Confidence Intervals (N=250 Draws)`,
+      `${label} Monte Carlo Rank Confidence Intervals (N=${draws.toLocaleString()} Draws)`,
       `Showing ${visibleRows.length} of ${nTotal} territories · 50% IQR band & 95% CI whisker`,
       params
     );
-    await downloadPng300Dpi(`exergialab_mc_rank_ci_${metric}_300dpi.png`, svgStr);
+    await downloadPng300Dpi(`exergialab_mc_rank_ci_${metric}_${draws}_300dpi.png`, svgStr);
   };
 
   return (
@@ -120,14 +129,48 @@ export function MonteCarloRankChart({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-slate-950">
-            Monte Carlo Sensitivity &amp; 95% Rank Confidence Intervals (N = 250 Draws · {nTotal} Territories)
+            Monte Carlo Sensitivity &amp; 95% Rank Confidence Intervals (N = {draws.toLocaleString()} Draws · {nTotal} Territories)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Propagates Bayesian balance uncertainty, mineral chokepoint variance, and SAIDI volatility through the geometric mean. Rank #1 = highest score.
+            Offloaded to a dedicated Web Worker. Propagates Bayesian balance uncertainty, mineral chokepoint variance, and SAIDI volatility through the geometric mean.
+            {isComputing
+              ? ' Updating draws…'
+              : durationMs !== null
+                ? ` Computed in ${durationMs} ms.`
+                : ''}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onChangeDraws && (
+            <div
+              role="group"
+              aria-label="Monte Carlo precision draws"
+              className="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-md"
+            >
+              <button
+                type="button"
+                aria-pressed={draws === 250}
+                onClick={() => onChangeDraws(250)}
+                className={`px-2 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                  draws === 250 ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                }`}
+              >
+                Fast (250)
+              </button>
+              <button
+                type="button"
+                aria-pressed={draws === 1000}
+                onClick={() => onChangeDraws(1000)}
+                className={`px-2 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                  draws === 1000 ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
+                }`}
+              >
+                Publication (1,000)
+              </button>
+            </div>
+          )}
+
           {nTotal > 28 && (
             <div
               role="group"

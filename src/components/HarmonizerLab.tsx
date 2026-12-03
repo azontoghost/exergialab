@@ -12,11 +12,13 @@ import {
 import { Search } from 'lucide-react';
 import { MASTER_DATASET_CROSSWALK } from '../data/globalEnergyDataset';
 import { computeBayesianHarmonizer } from '../engine/mathEngine';
+import { useChartTheme } from '../hooks/useChartTheme';
 import type {
   ComputedCountryResult,
   CountryEnergyProfile,
   DatasetCrosswalkItem,
 } from '../types/energy';
+import { InfoTooltip } from './InfoTooltip';
 import { MathFormula } from './MathFormula';
 
 interface HarmonizerLabProps {
@@ -42,6 +44,7 @@ export function HarmonizerLab({
   selectedIso,
   onSelectIso,
 }: HarmonizerLabProps) {
+  const chartTheme = useChartTheme();
   const [pillarFilter, setPillarFilter] = useState<CrosswalkFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [territoryFilter, setTerritoryFilter] = useState('');
@@ -187,8 +190,11 @@ export function HarmonizerLab({
         <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-slate-950">
-                Source Reconciliation — {selectedCountry.name} ({selectedCountry.iso3})
+              <h2 className="text-sm font-semibold text-slate-950 flex items-center gap-1.5">
+                <span>
+                  Source Reconciliation — {selectedCountry.name} ({selectedCountry.iso3})
+                </span>
+                <InfoTooltip termKey="bayesianCi" />
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Fusing official national balances with VIIRS nighttime lights &amp; Sentinel-5P flaring/NO₂ proxies.
@@ -207,16 +213,22 @@ export function HarmonizerLab({
           <div className="h-[245px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={sourceComparisonData} margin={{ top: 10, right: 16, bottom: 8, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="source" tick={{ fontSize: 11, fill: '#334155' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} vertical={false} />
+                <XAxis
+                  dataKey="source"
+                  stroke={chartTheme.axisStroke}
+                  tick={{ fontSize: 11, fill: chartTheme.axisTickFill }}
+                />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
+                  stroke={chartTheme.axisStroke}
+                  tick={{ fontSize: 11, fill: chartTheme.axisTickFill, fontFamily: 'IBM Plex Mono' }}
                   domain={['auto', 'auto']}
                   unit=" EJ"
                 />
                 <Tooltip
                   formatter={(val) => [`${Number(val ?? 0).toFixed(2)} EJ`, 'TPES Estimate']}
-                  contentStyle={{ fontSize: 12, fontFamily: 'IBM Plex Mono', borderRadius: 6 }}
+                  contentStyle={chartTheme.tooltipStyle}
+                  labelStyle={chartTheme.tooltipLabelStyle}
                 />
                 <Bar dataKey="valueEj" radius={[3, 3, 0, 0]}>
                   {sourceComparisonData.map((entry) => (

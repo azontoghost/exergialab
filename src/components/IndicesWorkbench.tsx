@@ -23,37 +23,53 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
+  FileText,
+  GitCompare,
   GitCompareArrows,
+  Globe,
+  GraduationCap,
   Link2,
   Pin,
   RotateCcw,
+  ScatterChart,
   Search,
   Share2,
   SlidersHorizontal,
+  Smartphone,
   Upload,
 } from 'lucide-react';
 import { SHOCK_SCENARIOS } from '../data/globalEnergyDataset';
+import type { GuidedPolicyStory } from '../data/guidedPresets';
 import {
   ACADEMIC_WIDTH_PRESETS,
   EDITORIAL_REGION_COLORS,
   renderAllEditorialFigures,
 } from '../engine/editorialFigureRenderer';
+import type { SavedScenarioBookmark } from '../engine/portfolioStorage';
 import {
   downloadPng300Dpi,
   downloadSvgString,
 } from '../engine/publicationExport';
+import { useChartTheme } from '../hooks/useChartTheme';
+import type { MonteCarloDrawsMode } from '../hooks/useMonteCarloWorker';
 import type {
   ComputedCountryResult,
   CountryEnergyProfile,
+  LiveEconomyRow,
   ModelParameters,
   MonteCarloCountrySummary,
   RegionGroup,
   ShockScenarioId,
 } from '../types/energy';
+import { GuidedStoriesBar } from './GuidedStoriesBar';
+import { InfoTooltip } from './InfoTooltip';
 import { MathFormula, toSciTex } from './MathFormula';
 import { MonteCarloRankChart } from './MonteCarloRankChart';
+import { ProvenancePopover } from './ProvenancePopover';
 import { PublicationExportModal } from './PublicationExportModal';
-import { QuadrantVectorPlot } from './QuadrantVectorPlot';
+import { QuadrantVectorPlot, REGION_SHAPE_MAP } from './QuadrantVectorPlot';
+import { ScenarioBookmarksBar } from './ScenarioBookmarksBar';
+import { WorldChoroplethMap } from './WorldChoroplethMap';
 
 interface IndicesWorkbenchProps {
   countries: CountryEnergyProfile[];
@@ -61,20 +77,37 @@ interface IndicesWorkbenchProps {
   params: ModelParameters;
   results: ComputedCountryResult[];
   mcSummaries: MonteCarloCountrySummary[];
+  mcDraws: MonteCarloDrawsMode;
+  onChangeMcDraws: (draws: MonteCarloDrawsMode) => void;
+  mcComputing: boolean;
+  mcDurationMs: number | null;
   selectedIso: string;
   onSelectIso: (iso3: string) => void;
+  regionFilter: RegionGroup;
+  onChangeRegionFilter: (rg: RegionGroup) => void;
   onUpdateParams: (updater: (prev: ModelParameters) => ModelParameters) => void;
+  onLoadParams: (params: ModelParameters) => void;
   onResetParams: () => void;
   compareEnabled: boolean;
   baselineParams: ModelParameters | null;
   baselineResults: ComputedCountryResult[] | null;
   baselineLabel: string;
   shareUrl: string;
+  activeStoryId: string | null;
+  onApplyStory: (story: GuidedPolicyStory) => void;
+  bookmarks: SavedScenarioBookmark[];
+  onChangeBookmarks: (next: SavedScenarioBookmark[]) => void;
+  liveEconomyMap?: Map<string, LiveEconomyRow>;
   onToggleCompare: () => void;
   onPinBaseline: () => void;
   onSwapScenarios: () => void;
   onOpenCsvUpload: () => void;
   onOpenScorecard: () => void;
+  onOpenH2H: () => void;
+  onOpenPolicyBrief: () => void;
+  onOpenSweeper: () => void;
+  onOpenTeachingLab: () => void;
+  onEnableMobileBriefing?: () => void;
 }
 
 type SortField = 'deEsi' | 'sjEsi' | 'sFossil' | 'sMineral' | 'sFlex' | 'eSafe' | 'jJust' | 'tTca';
@@ -89,27 +122,45 @@ export function IndicesWorkbench({
   params,
   results,
   mcSummaries,
+  mcDraws,
+  onChangeMcDraws,
+  mcComputing,
+  mcDurationMs,
   selectedIso,
   onSelectIso,
+  regionFilter,
+  onChangeRegionFilter,
   onUpdateParams,
+  onLoadParams,
   onResetParams,
   compareEnabled,
   baselineParams,
   baselineResults,
   baselineLabel,
   shareUrl,
+  activeStoryId,
+  onApplyStory,
+  bookmarks,
+  onChangeBookmarks,
+  liveEconomyMap,
   onToggleCompare,
   onPinBaseline,
   onSwapScenarios,
   onOpenCsvUpload,
   onOpenScorecard,
+  onOpenH2H,
+  onOpenPolicyBrief,
+  onOpenSweeper,
+  onOpenTeachingLab,
+  onEnableMobileBriefing,
 }: IndicesWorkbenchProps) {
-  const [regionFilter, setRegionFilter] = useState<RegionGroup>('All');
+  const ct = useChartTheme();
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState<SortField>('deEsi');
   const [sortDesc, setSortDesc] = useState(true);
   const [showFormulas, setShowFormulas] = useState(false);
   const [showMonteCarlo, setShowMonteCarlo] = useState(true);
+  const [visualMode, setVisualMode] = useState<'quadrant' | 'map'>('quadrant');
   const [copiedLink, setCopiedLink] = useState(false);
   const [pageSize, setPageSize] = useState<number>(25);
   const [pageIndex, setPageIndex] = useState<number>(0);
@@ -369,14 +420,46 @@ export function IndicesWorkbench({
 
           <button
             type="button"
+            onClick={onOpenH2H}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <GitCompare className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Compare 2 Countries</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenPolicyBrief}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Brief &amp; Slides</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setPubStudioOpen(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#9a7332] bg-[#f9f8f4] hover:bg-[#f2efe6] border border-[#b08d57] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>Publication Figure Studio</span>
+            <span>Figure Studio</span>
           </button>
+
+          {onEnableMobileBriefing && (
+            <button
+              type="button"
+              onClick={onEnableMobileBriefing}
+              className="md:hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Briefing Mode</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {/* Guided Policy Stories & Interactive First-Run Walkthrough */}
+      <GuidedStoriesBar activeStoryId={activeStoryId} onApplyStory={onApplyStory} />
 
       {/* Shock Scenario Segmented Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -406,14 +489,30 @@ export function IndicesWorkbench({
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenSweeper}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Sweep Panel</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenTeachingLab}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Teaching Lab</span>
+          </button>
           <button
             type="button"
             aria-pressed={showMonteCarlo}
             onClick={() => setShowMonteCarlo((s) => !s)}
-            className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            {showMonteCarlo ? 'Hide Rank CI Fan' : 'Show Rank CI Fan'}
+            {showMonteCarlo ? 'Hide Rank CI' : 'Show Rank CI'}
           </button>
           <button
             type="button"
@@ -421,10 +520,20 @@ export function IndicesWorkbench({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 bg-white hover:bg-blue-50 border border-blue-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Embed {selectedResult?.iso3} Scorecard</span>
+            <span>Share / Embed {selectedResult?.iso3}</span>
           </button>
         </div>
       </div>
+
+      {/* Saved Scenario Bookmarks & Multi-Scenario Matrix */}
+      <ScenarioBookmarksBar
+        bookmarks={bookmarks}
+        onChangeBookmarks={onChangeBookmarks}
+        currentParams={params}
+        onLoadParams={onLoadParams}
+        countries={countries}
+        selectedIso={selectedIso}
+      />
 
       {/* Compare Scenario Control Strip */}
       {compareEnabled && (
@@ -686,8 +795,9 @@ export function IndicesWorkbench({
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-xs font-mono text-slate-500 hidden sm:inline">
+                  <span className="inline-flex items-center gap-1 text-xs font-mono text-slate-500 hidden sm:inline-flex">
                     Peak {selectedProfile.peakLoadGw.toFixed(2)} GW · SAIDI {selectedResult.saidiHours.toFixed(2)} h/yr
+                    <InfoTooltip termKey="saidi" align="right" />
                   </span>
                   <select
                     aria-label="Quick select country or territory"
@@ -706,7 +816,12 @@ export function IndicesWorkbench({
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                 <KpiCell
-                  label="Dual-Era Security (DE-ESI)"
+                  label={
+                    <span className="inline-flex items-center gap-1">
+                      <span>Dual-Era Security (DE-ESI)</span>
+                      <InfoTooltip termKey="deEsi" align="left" />
+                    </span>
+                  }
                   value={selectedResult.deEsi.toFixed(3)}
                   unit="/ 1.000"
                   delta={
@@ -725,9 +840,22 @@ export function IndicesWorkbench({
                           : 'negative'
                       : 'neutral'
                   }
+                  provenance={
+                    <ProvenancePopover
+                      indicatorId="deEsi"
+                      countryResult={selectedResult}
+                      liveRow={liveEconomyMap?.get(selectedResult.iso3)}
+                      align="left"
+                    />
+                  }
                 />
                 <KpiCell
-                  label="Safe & Just Index (SJ-ESI)"
+                  label={
+                    <span className="inline-flex items-center gap-1">
+                      <span>Safe &amp; Just Index (SJ-ESI)</span>
+                      <InfoTooltip termKey="sjEsi" align="left" />
+                    </span>
+                  }
                   value={selectedResult.sjEsi.toFixed(3)}
                   unit="/ 1.000"
                   delta={
@@ -746,9 +874,22 @@ export function IndicesWorkbench({
                           : 'negative'
                       : 'neutral'
                   }
+                  provenance={
+                    <ProvenancePopover
+                      indicatorId="sjEsi"
+                      countryResult={selectedResult}
+                      liveRow={liveEconomyMap?.get(selectedResult.iso3)}
+                      align="left"
+                    />
+                  }
                 />
                 <KpiCell
-                  label="Fossil–Mineral Security Gap"
+                  label={
+                    <span className="inline-flex items-center gap-1">
+                      <span>Fossil–Mineral Security Gap</span>
+                      <InfoTooltip termKey="fossilMineralGap" align="right" />
+                    </span>
+                  }
                   value={`${selectedResult.fossilMineralGap >= 0 ? '+' : ''}${selectedResult.fossilMineralGap.toFixed(3)}`}
                   unit={<MathFormula tex="S_{\mathrm{fos}} - S_{\mathrm{min}}" />}
                   delta={
@@ -761,12 +902,23 @@ export function IndicesWorkbench({
                           : 'Balanced transition risk'
                   }
                   deltaTone={Math.abs(selectedResult.fossilMineralGap) > 0.15 ? 'warning' : 'neutral'}
+                  provenance={
+                    <ProvenancePopover
+                      indicatorId="fossilMineralGap"
+                      countryResult={selectedResult}
+                      liveRow={liveEconomyMap?.get(selectedResult.iso3)}
+                      align="right"
+                    />
+                  }
                 />
                 <KpiCell
                   label={
-                    <>
-                      True-Cost Efficiency (<MathFormula tex="T_{\mathrm{tca}}" />)
-                    </>
+                    <span className="inline-flex items-center gap-1">
+                      <span>
+                        True-Cost Efficiency (<MathFormula tex="T_{\mathrm{tca}}" />)
+                      </span>
+                      <InfoTooltip termKey="tTca" align="right" />
+                    </span>
                   }
                   value={`${(selectedResult.tTca * 100).toFixed(1)}`}
                   unit="%"
@@ -785,6 +937,14 @@ export function IndicesWorkbench({
                       : selectedResult.tTca < 0.55
                         ? 'negative'
                         : 'positive'
+                  }
+                  provenance={
+                    <ProvenancePopover
+                      indicatorId="tTca"
+                      countryResult={selectedResult}
+                      liveRow={liveEconomyMap?.get(selectedResult.iso3)}
+                      align="right"
+                    />
                   }
                 />
               </div>
@@ -864,74 +1024,123 @@ export function IndicesWorkbench({
 
           {/* Dual Visualization Row: Focal Vector Quadrant + 6-Pillar Spider Calibration */}
           <div className="grid grid-cols-1 lg:grid-cols-[1.48fr_1fr] gap-6 items-stretch">
-            {/* Quadrant Vector Plot with Publication Export */}
+            {/* Quadrant Vector Plot / Interactive Choropleth World Map */}
             <section className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col">
               <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-950">
-                    Transition Security vs. Sustainability Quadrant{compareEnabled ? ' (Displacement Vectors)' : ''}
+                    {visualMode === 'quadrant'
+                      ? `Transition Security vs. Sustainability Quadrant${compareEnabled ? ' (Displacement Vectors)' : ''}`
+                      : 'Interactive Global Choropleth Map (250 Territories)'}
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {compareEnabled
-                      ? 'Directional arrows trace each economy from Pinned Baseline (hollow) to Active Scenario (solid).'
-                      : 'Click any economy to inspect pillars. Export formatted to Nature Energy / Joule 180mm column width.'}
+                    {visualMode === 'quadrant'
+                      ? compareEnabled
+                        ? 'Solid vectors = security gain · Dashed vectors = security loss from Pinned Baseline to Active Scenario.'
+                        : 'Colorblind-safe regional shapes. Click any economy to inspect pillars or export 180mm figures.'
+                      : 'Toggle index metric or regional viewport zoom to identify geopolitical and sustainability vulnerability clusters.'}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={handleExportQuadrantSvg}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded cursor-pointer"
+                  <div
+                    role="group"
+                    aria-label="Visualization view mode"
+                    className="inline-flex items-center bg-slate-100 p-0.5 rounded-md border border-slate-200"
                   >
-                    <Download className="w-3 h-3" />
-                    <span>SVG (180mm)</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleExportQuadrantPng}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded cursor-pointer"
-                  >
-                    <Download className="w-3 h-3" />
-                    <span>300-DPI PNG</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPubStudioOpen(true)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#9a7332] bg-[#f9f8f4] hover:bg-[#f2efe6] border border-[#b08d57] rounded cursor-pointer"
-                  >
-                    <BookOpen className="w-3 h-3" />
-                    <span>All Plots &amp; BibTeX</span>
-                  </button>
+                    <button
+                      type="button"
+                      aria-pressed={visualMode === 'quadrant'}
+                      onClick={() => setVisualMode('quadrant')}
+                      className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded cursor-pointer ${
+                        visualMode === 'quadrant'
+                          ? 'bg-white text-slate-950 shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-950'
+                      }`}
+                    >
+                      <ScatterChart className="w-3 h-3" aria-hidden="true" />
+                      <span>Quadrant</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={visualMode === 'map'}
+                      onClick={() => setVisualMode('map')}
+                      className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded cursor-pointer ${
+                        visualMode === 'map'
+                          ? 'bg-white text-slate-950 shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-950'
+                      }`}
+                    >
+                      <Globe className="w-3 h-3" aria-hidden="true" />
+                      <span>World Map</span>
+                    </button>
+                  </div>
+
+                  {visualMode === 'quadrant' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleExportQuadrantSvg}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded cursor-pointer"
+                      >
+                        <Download className="w-3 h-3" />
+                        <span>SVG</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleExportQuadrantPng}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded cursor-pointer"
+                      >
+                        <Download className="w-3 h-3" />
+                        <span>300-DPI</span>
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 mb-2">
-                {compareEnabled && (
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <span className="w-2.5 h-2.5 rounded-full border border-dashed border-slate-500 bg-white inline-block" />
-                    <span>Pinned → Active Vector</span>
-                  </span>
-                )}
-                {(['Europe', 'Americas', 'Asia-Pacific', 'Africa & MENA'] as const).map((rg) => (
-                  <span key={rg} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <span
-                      className="w-2.5 h-2.5 rounded-xs inline-block"
-                      style={{ backgroundColor: REGION_COLOR_MAP[rg] }}
-                    />
-                    <span>{rg}</span>
-                  </span>
-                ))}
-              </div>
+              {visualMode === 'quadrant' ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 mb-2">
+                    {compareEnabled && (
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <span className="w-2.5 h-2.5 rounded-full border border-dashed border-slate-500 bg-white inline-block" />
+                        <span>Solid = Gain · Dashed = Loss</span>
+                      </span>
+                    )}
+                    {(['Europe', 'Americas', 'Asia-Pacific', 'Africa & MENA'] as const).map((rg) => {
+                      const shape = REGION_SHAPE_MAP[rg];
+                      const color = REGION_COLOR_MAP[rg];
+                      return (
+                        <span key={rg} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+                            {shape === 'circle' && <circle cx="6" cy="6" r="4.5" fill={color} />}
+                            {shape === 'triangle' && <polygon points="6,1 11,10.5 1,10.5" fill={color} />}
+                            {shape === 'diamond' && <polygon points="6,1 11,6 6,11 1,6" fill={color} />}
+                            {shape === 'square' && <rect x="1.8" y="1.8" width="8.4" height="8.4" rx="1" fill={color} />}
+                          </svg>
+                          <span>{rg}</span>
+                        </span>
+                      );
+                    })}
+                  </div>
 
-              <QuadrantVectorPlot
-                svgRef={quadrantSvgRef}
-                activeResults={filteredResults}
-                baselineResults={baselineResults}
-                compareEnabled={compareEnabled}
-                selectedIso={selectedIso}
-                onSelectIso={onSelectIso}
-              />
+                  <QuadrantVectorPlot
+                    svgRef={quadrantSvgRef}
+                    activeResults={filteredResults}
+                    baselineResults={baselineResults}
+                    compareEnabled={compareEnabled}
+                    selectedIso={selectedIso}
+                    onSelectIso={onSelectIso}
+                  />
+                </>
+              ) : (
+                <WorldChoroplethMap
+                  results={results}
+                  selectedIso={selectedIso}
+                  onSelectIso={onSelectIso}
+                />
+              )}
             </section>
 
             {/* 6-Pillar Spider Calibration Chart */}
@@ -950,23 +1159,23 @@ export function IndicesWorkbench({
               <div className="h-[260px] w-full flex-1">
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                   <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
-                    <PolarGrid stroke="#cbd5e1" />
+                    <PolarGrid stroke={ct.polarGridStroke} />
                     <PolarAngleAxis
                       dataKey="pillar"
-                      tick={{ fontSize: 11, fill: '#334155', fontFamily: 'Public Sans' }}
+                      tick={{ fontSize: 11, fill: ct.polarAngleFill, fontFamily: 'Public Sans' }}
                     />
                     <PolarRadiusAxis
                       angle={30}
                       domain={[0, 100]}
-                      tick={{ fontSize: 10, fill: '#64748b', fontFamily: 'IBM Plex Mono' }}
+                      tick={{ fontSize: 10, fill: ct.polarRadiusFill, fontFamily: 'IBM Plex Mono' }}
                     />
                     {compareEnabled && selectedBaseline && (
                       <Radar
                         name="Pinned Baseline"
                         dataKey="baseline"
-                        stroke="#64748b"
+                        stroke={ct.isDark ? '#94a3b8' : '#64748b'}
                         strokeDasharray="4 3"
-                        fill="#94a3b8"
+                        fill={ct.isDark ? '#94a3b8' : '#64748b'}
                         fillOpacity={0.14}
                         strokeWidth={1.8}
                       />
@@ -974,20 +1183,16 @@ export function IndicesWorkbench({
                     <Radar
                       name={compareEnabled ? 'Active Scenario' : selectedResult?.name ?? 'Selected'}
                       dataKey="score"
-                      stroke="#1d4ed8"
-                      fill="#1d4ed8"
-                      fillOpacity={0.2}
+                      stroke={ct.isDark ? '#60a5fa' : '#1d4ed8'}
+                      fill={ct.isDark ? '#60a5fa' : '#1d4ed8'}
+                      fillOpacity={0.22}
                       strokeWidth={2}
                     />
-                    {compareEnabled && <Legend wrapperStyle={{ fontSize: 11 }} />}
+                    {compareEnabled && <Legend wrapperStyle={ct.legendStyle} />}
                     <Tooltip
                       formatter={(val, name) => [`${Number(val ?? 0).toFixed(1)} / 100`, String(name ?? '')]}
-                      contentStyle={{
-                        fontSize: 12,
-                        borderRadius: 6,
-                        borderColor: '#cbd5e1',
-                        fontFamily: 'IBM Plex Mono',
-                      }}
+                      contentStyle={ct.tooltipStyle}
+                      labelStyle={ct.tooltipLabelStyle}
                     />
                   </RadarChart>
                 </ResponsiveContainer>
@@ -1039,26 +1244,39 @@ export function IndicesWorkbench({
               <div className="h-[225px] w-full">
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                   <BarChart data={differentialData} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={ct.gridStroke} vertical={false} />
                     <XAxis
                       dataKey="iso3"
-                      tick={{ fontSize: 11, fill: '#334155', fontFamily: 'IBM Plex Mono' }}
+                      tick={{ fontSize: 11, fill: ct.axisTickFill, fontFamily: 'IBM Plex Mono' }}
+                      stroke={ct.axisStroke}
                     />
                     <YAxis
-                      tick={{ fontSize: 11, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
+                      tick={{ fontSize: 11, fill: ct.axisTickFill, fontFamily: 'IBM Plex Mono' }}
+                      stroke={ct.axisStroke}
                       unit=" pts"
                     />
-                    <ReferenceLine y={0} stroke="#475569" />
+                    <ReferenceLine y={0} stroke={ct.zeroLineStroke} />
                     <Tooltip
                       formatter={(val, name) => {
                         const n = Number(val ?? 0);
                         return [`${n >= 0 ? '+' : ''}${n.toFixed(2)} pts`, String(name ?? '')];
                       }}
-                      contentStyle={{ fontSize: 12, fontFamily: 'IBM Plex Mono', borderRadius: 6 }}
+                      contentStyle={ct.tooltipStyle}
+                      labelStyle={ct.tooltipLabelStyle}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="deltaDePts" name="Δ DE-ESI (Security)" fill="#1d4ed8" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="deltaSjPts" name="Δ SJ-ESI (Sustainability)" fill="#0f766e" radius={[2, 2, 0, 0]} />
+                    <Legend wrapperStyle={ct.legendStyle} />
+                    <Bar
+                      dataKey="deltaDePts"
+                      name="Δ DE-ESI (Security)"
+                      fill={ct.isDark ? '#60a5fa' : '#1d4ed8'}
+                      radius={[2, 2, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="deltaSjPts"
+                      name="Δ SJ-ESI (Sustainability)"
+                      fill={ct.isDark ? '#2dd4bf' : '#0f766e'}
+                      radius={[2, 2, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -1072,6 +1290,10 @@ export function IndicesWorkbench({
               params={params}
               selectedIso={selectedIso}
               onSelectIso={onSelectIso}
+              draws={mcDraws}
+              onChangeDraws={onChangeMcDraws}
+              isComputing={mcComputing}
+              durationMs={mcDurationMs}
             />
           )}
 
@@ -1089,7 +1311,7 @@ export function IndicesWorkbench({
                     type="button"
                     aria-pressed={regionFilter === rg}
                     onClick={() => {
-                      setRegionFilter(rg);
+                      onChangeRegionFilter(rg);
                       setPageIndex(0);
                     }}
                     className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -1346,12 +1568,14 @@ function KpiCell({
   unit,
   delta,
   deltaTone,
+  provenance,
 }: {
   label: ReactNode;
   value: string;
   unit: ReactNode;
   delta: string;
   deltaTone: 'neutral' | 'positive' | 'negative' | 'warning';
+  provenance?: ReactNode;
 }) {
   const toneClass =
     deltaTone === 'positive'
@@ -1370,6 +1594,7 @@ function KpiCell({
         <span className="text-xs font-mono text-slate-500">{unit}</span>
       </div>
       <div className={`text-xs font-mono tabular-nums ${toneClass}`}>{delta}</div>
+      {provenance && <div className="pt-0.5">{provenance}</div>}
     </div>
   );
 }

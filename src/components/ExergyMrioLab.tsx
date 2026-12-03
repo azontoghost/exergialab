@@ -11,9 +11,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useTheme } from '../context/ThemeContext';
+import { useChartTheme } from '../hooks/useChartTheme';
 import { computeDynamicEroi, computeExergyMrio } from '../engine/mathEngine';
 import type { ConservationAuditResult, ModelParameters } from '../types/energy';
+import { InfoTooltip } from './InfoTooltip';
 import { MathFormula, toSciTex } from './MathFormula';
 
 interface ExergyMrioLabProps {
@@ -23,8 +24,8 @@ interface ExergyMrioLabProps {
 }
 
 export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabProps) {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
+  const chartTheme = useChartTheme();
+  const isDark = chartTheme.isDark;
   const [useExergyWeighting, setUseExergyWeighting] = useState(true);
   const [solarCf, setSolarCf] = useState(0.21);
   const [windCf, setWindCf] = useState(0.36);
@@ -506,25 +507,28 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
                     layout="vertical"
                     margin={{ top: 4, right: 20, bottom: 8, left: 10 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} horizontal={false} />
                     <XAxis
                       type="number"
-                      tick={{ fontSize: 11, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
+                      stroke={chartTheme.axisStroke}
+                      tick={{ fontSize: 11, fill: chartTheme.axisTickFill, fontFamily: 'IBM Plex Mono' }}
                       unit=" EJ"
                     />
                     <YAxis
                       type="category"
                       dataKey="regionCode"
                       width={46}
-                      tick={{ fontSize: 11, fill: '#0f172a', fontFamily: 'IBM Plex Mono' }}
+                      stroke={chartTheme.axisStroke}
+                      tick={{ fontSize: 11, fill: chartTheme.axisTitleFill, fontFamily: 'IBM Plex Mono' }}
                     />
-                    <ReferenceLine x={0} stroke="#475569" />
+                    <ReferenceLine x={0} stroke={chartTheme.zeroLineStroke} />
                     <Tooltip
                       formatter={(val) => {
                         const num = Number(val ?? 0);
                         return [`${num >= 0 ? '+' : ''}${num.toFixed(2)} EJ`, 'Net Export'];
                       }}
-                      contentStyle={{ fontSize: 12, fontFamily: 'IBM Plex Mono', borderRadius: 6 }}
+                      contentStyle={chartTheme.tooltipStyle}
+                      labelStyle={chartTheme.tooltipLabelStyle}
                     />
                     <Bar dataKey="netEmbodiedExportEj" radius={[2, 2, 2, 2]}>
                       {mrio.summaries.map((entry) => (
@@ -556,9 +560,12 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
           <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-slate-950">
-                  Dynamic System-Level EROI &amp; Net Exergy Yield Ratio (
-                  <MathFormula tex="\eta^{\mathrm{net}} = 1 - \mathrm{EROI}^{-1}" />)
+                <h2 className="text-sm font-semibold text-slate-950 flex items-center gap-1.5">
+                  <span>
+                    Dynamic System-Level EROI &amp; Net Exergy Yield Ratio (
+                    <MathFormula tex="\eta^{\mathrm{net}} = 1 - \mathrm{EROI}^{-1}" />)
+                  </span>
+                  <InfoTooltip termKey="eroi" />
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Incorporates amortized upstream embodied exergy of PV, {params.storageHoursForSolar}h LFP batteries, grid steel, and operational fuel extraction.
@@ -572,31 +579,34 @@ export function ExergyMrioLab({ params, audit, onUpdateParams }: ExergyMrioLabPr
             <div className="h-[270px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={eroiList} margin={{ top: 10, right: 20, bottom: 24, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} vertical={false} />
                   <XAxis
                     dataKey="name"
-                    tick={{ fontSize: 10.5, fill: '#334155' }}
+                    stroke={chartTheme.axisStroke}
+                    tick={{ fontSize: 10.5, fill: chartTheme.axisTickFill }}
                     interval={0}
                     angle={-14}
                     textAnchor="end"
                     height={52}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
+                    stroke={chartTheme.axisStroke}
+                    tick={{ fontSize: 11, fill: chartTheme.axisTickFill, fontFamily: 'IBM Plex Mono' }}
                     label={{
                       value: 'EROI Ratio (Out / In)',
                       angle: -90,
                       position: 'insideLeft',
-                      style: { fontSize: 11, fill: '#475569' },
+                      style: { fontSize: 11, fill: chartTheme.axisTitleFill },
                     }}
                   />
                   <Tooltip
                     formatter={(val, name) => [`${Number(val ?? 0).toFixed(1)}:1`, String(name ?? '')]}
-                    contentStyle={{ fontSize: 12, fontFamily: 'IBM Plex Mono', borderRadius: 6 }}
+                    contentStyle={chartTheme.tooltipStyle}
+                    labelStyle={chartTheme.tooltipLabelStyle}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend wrapperStyle={chartTheme.legendStyle} />
                   <Bar dataKey="eroiExergy" name="Exergy-Weighted System EROI" fill="#1d4ed8" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="eroiEnthalpy" name="Legacy Enthalpy EROI" fill="#cbd5e1" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="eroiEnthalpy" name="Legacy Enthalpy EROI" fill={isDark ? '#475569' : '#cbd5e1'} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

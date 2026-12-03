@@ -21,15 +21,15 @@
 }
 
 :root.dark {
-  --bg-canvas: #080c15;
-  --bg-surface: #101726;
-  --bg-subtle: #162033;
-  --border-hairline: rgba(148, 163, 184, 0.16);
-  --ink-primary: #f3f5f8;
-  --ink-secondary: #cbd5e1;
-  --ink-muted: #94a3b8;
-  --accent-sapphire: #60a5fa;
-  --accent-gold: #d4af6a;
+  --bg-canvas: #080d18;
+  --bg-surface: #131d31;
+  --bg-subtle: #0e1627;
+  --border-hairline: rgba(148, 163, 184, 0.22);
+  --ink-primary: #f8fafc;
+  --ink-secondary: #dce4f0;
+  --ink-muted: #b4c4da;
+  --accent-sapphire: #7cc0ff;
+  --accent-gold: #e6c687;
 }
 
 @layer base {
@@ -51,8 +51,8 @@
 
   .dark body {
     background-image:
-      radial-gradient(960px 460px at 16% -8%, rgba(27, 75, 138, 0.22), transparent 68%),
-      radial-gradient(880px 420px at 86% -6%, rgba(212, 175, 106, 0.11), transparent 65%);
+      radial-gradient(960px 460px at 16% -8%, rgba(37, 99, 235, 0.18), transparent 68%),
+      radial-gradient(880px 420px at 86% -6%, rgba(212, 175, 106, 0.1), transparent 65%);
   }
 
   h1, h2, h3, h4 {
@@ -75,7 +75,7 @@
 
 .dark .rounded-lg.border:not(.publication-paper) {
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
     0 12px 32px -18px rgba(0, 0, 0, 0.72);
 }
 
@@ -96,7 +96,7 @@ input[type="range"].sci-slider::-webkit-slider-runnable-track {
 }
 
 .dark input[type="range"].sci-slider::-webkit-slider-runnable-track {
-  background: #2b3b55;
+  background: #324666;
 }
 
 input[type="range"].sci-slider::-webkit-slider-thumb {
@@ -114,7 +114,7 @@ input[type="range"].sci-slider::-webkit-slider-thumb {
 }
 
 .dark input[type="range"].sci-slider::-webkit-slider-thumb {
-  background: #d4af6a;
+  background: #e6c687;
   border-color: #0b1220;
 }
 
@@ -124,7 +124,7 @@ input[type="range"].sci-slider::-webkit-slider-thumb:hover {
 }
 
 .dark input[type="range"].sci-slider::-webkit-slider-thumb:hover {
-  background: #e6c687;
+  background: #f3dba6;
 }
 
 input[type="range"].sci-slider:focus-visible::-webkit-slider-thumb {
@@ -144,7 +144,7 @@ input[type="range"].sci-slider::-moz-range-track {
 }
 
 .dark input[type="range"].sci-slider::-moz-range-track {
-  background: #2b3b55;
+  background: #324666;
 }
 
 input[type="range"].sci-slider::-moz-range-thumb {
@@ -158,7 +158,7 @@ input[type="range"].sci-slider::-moz-range-thumb {
 }
 
 .dark input[type="range"].sci-slider::-moz-range-thumb {
-  background: #d4af6a;
+  background: #e6c687;
   border-color: #0b1220;
 }
 
@@ -187,7 +187,7 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #27354d;
+  background: #2e405e;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -195,7 +195,7 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #3b4f70;
+  background: #465f87;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -213,171 +213,234 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
   color: #0f172a !important;
 }
 
-/* Semantic dark theme surface, text, border, and tint overrides */
-.dark .bg-white:not(.publication-paper):not(.publication-paper *) {
+/* Semantic dark theme surface, text, border, and tint overrides (WCAG AA/AAA calibrated) */
+.dark .bg-white:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
   background-color: var(--bg-surface);
 }
 
-.dark .bg-white\/95:not(.publication-paper):not(.publication-paper *) {
-  background-color: rgba(16, 23, 38, 0.94);
+.dark .bg-white\/95:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
+.dark .bg-white\/92:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
+.dark .bg-white\/90:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
+  background-color: rgba(19, 29, 49, 0.95);
 }
 
-.dark .bg-slate-50:not(.publication-paper):not(.publication-paper *) {
-  background-color: #131c2e;
+/* Active buttons/tabs inside recessed bg-slate-100 segmented rails lift clearly above the track */
+.dark .bg-slate-100 > .bg-white:not([class*="dark:bg-"]) {
+  background-color: #20314f;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(148, 163, 184, 0.22);
 }
 
-.dark .bg-slate-100:not(.publication-paper):not(.publication-paper *) {
-  background-color: #182338;
+.dark .bg-slate-50:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
+.dark .bg-slate-50\/90:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
+.dark .bg-slate-50\/70:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
+.dark .bg-slate-50\/60:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]),
+.dark .bg-slate-50\/50:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
+  background-color: #0e1729;
 }
 
-.dark .bg-slate-200:not(.publication-paper):not(.publication-paper *) {
-  background-color: #21304a;
+.dark .bg-slate-100:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
+  background-color: #0b1220;
 }
 
-.dark .bg-\[\#f9f8f4\]:not(.publication-paper):not(.publication-paper *) {
-  background-color: #151e30;
+.dark .bg-slate-200:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
+  background-color: #1e2d47;
+}
+
+/* Solid dark CTA buttons stay distinctly visible against dark cards */
+.dark button.bg-slate-900:not([class*="dark:bg-"]) {
+  background-color: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.dark button.bg-slate-900:not([class*="dark:bg-"]):hover {
+  background-color: #1d4ed8;
+}
+
+.dark .bg-\[\#f9f8f4\]:not(.publication-paper):not(.publication-paper *):not([class*="dark:bg-"]) {
+  background-color: #1a2438;
 }
 
 .dark .bg-\[\#F8FAFC\] {
   background-color: var(--bg-canvas);
 }
 
-.dark .bg-blue-50 {
-  background-color: rgba(37, 99, 235, 0.16);
+.dark .bg-blue-50:not([class*="dark:bg-"]),
+.dark .bg-blue-50\/75:not([class*="dark:bg-"]),
+.dark .bg-blue-50\/70:not([class*="dark:bg-"]),
+.dark .bg-blue-50\/50:not([class*="dark:bg-"]) {
+  background-color: rgba(37, 99, 235, 0.22);
 }
 
-.dark .bg-blue-50\/70 {
-  background-color: rgba(37, 99, 235, 0.13);
+.dark .bg-emerald-50:not([class*="dark:bg-"]),
+.dark .bg-emerald-50\/70:not([class*="dark:bg-"]) {
+  background-color: rgba(16, 185, 129, 0.18);
 }
 
-.dark .bg-emerald-50 {
-  background-color: rgba(16, 185, 129, 0.14);
+.dark .bg-amber-50:not([class*="dark:bg-"]),
+.dark .bg-amber-50\/70:not([class*="dark:bg-"]) {
+  background-color: rgba(245, 158, 11, 0.18);
 }
 
-.dark .bg-emerald-50\/70 {
-  background-color: rgba(16, 185, 129, 0.12);
+.dark .bg-rose-50:not([class*="dark:bg-"]) {
+  background-color: rgba(244, 63, 94, 0.18);
 }
 
-.dark .bg-amber-50 {
-  background-color: rgba(245, 158, 11, 0.14);
+.dark .hover\:bg-slate-50:not([class*="dark:hover:bg-"]):hover,
+.dark .hover\:bg-white:not([class*="dark:hover:bg-"]):hover,
+.dark .hover\:bg-white\/70:not([class*="dark:hover:bg-"]):hover {
+  background-color: #1c2a44;
 }
 
-.dark .bg-amber-50\/70 {
-  background-color: rgba(245, 158, 11, 0.12);
+.dark .hover\:bg-slate-100:not([class*="dark:hover:bg-"]):hover {
+  background-color: #233352;
 }
 
-.dark .bg-rose-50 {
-  background-color: rgba(244, 63, 94, 0.14);
+.dark .hover\:bg-slate-200:not([class*="dark:hover:bg-"]):hover {
+  background-color: #2c3f63;
 }
 
-.dark .hover\:bg-slate-50:hover {
-  background-color: #1a263c;
+.dark .hover\:bg-blue-50:not([class*="dark:hover:bg-"]):hover,
+.dark .hover\:bg-blue-50\/40:not([class*="dark:hover:bg-"]):hover {
+  background-color: rgba(59, 130, 246, 0.28);
 }
 
-.dark .hover\:bg-slate-100:hover {
-  background-color: #1f2d47;
+.dark .hover\:bg-rose-50:not([class*="dark:hover:bg-"]):hover {
+  background-color: rgba(244, 63, 94, 0.26);
 }
 
-.dark .hover\:bg-slate-200:hover {
-  background-color: #293b5c;
+.dark .hover\:bg-\[\#f2efe6\]:not([class*="dark:hover:bg-"]):hover {
+  background-color: #25334f;
 }
 
-.dark .text-slate-950:not(.publication-paper):not(.publication-paper *) {
+.dark .focus\:bg-white:focus {
+  background-color: #0f1a2e;
+}
+
+/* High-contrast typography luminance ladder for dark mode (all >= 6.9:1 on #131d31) */
+.dark .text-slate-950:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
+  color: #ffffff;
+}
+
+.dark .text-slate-900:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
   color: #f8fafc;
 }
 
-.dark .text-slate-900:not(.publication-paper):not(.publication-paper *) {
-  color: #f1f5f9;
+.dark .text-slate-800:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
+  color: #eef2f7;
 }
 
-.dark .text-slate-800:not(.publication-paper):not(.publication-paper *) {
-  color: #e2e8f0;
+.dark .text-slate-700:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
+  color: #dce4f0;
 }
 
-.dark .text-slate-700:not(.publication-paper):not(.publication-paper *) {
-  color: #cbd5e1;
+.dark .text-slate-600:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
+  color: #c9d6e8;
 }
 
-.dark .text-slate-600:not(.publication-paper):not(.publication-paper *) {
-  color: #94a3b8;
+.dark .text-slate-500:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
+  color: #b4c4da;
 }
 
-.dark .text-slate-500:not(.publication-paper):not(.publication-paper *) {
-  color: #94a3b8;
+.dark .text-slate-400:not(.publication-paper):not(.publication-paper *):not([class*="dark:text-"]) {
+  color: #9bb0cc;
 }
 
-.dark .text-slate-400:not(.publication-paper):not(.publication-paper *) {
-  color: #64748b;
+.dark .hover\:text-slate-950:not([class*="dark:hover:text-"]):hover,
+.dark .hover\:text-slate-900:not([class*="dark:hover:text-"]):hover,
+.dark .hover\:text-slate-700:not([class*="dark:hover:text-"]):hover {
+  color: #ffffff;
 }
 
-.dark .hover\:text-slate-950:hover,
-.dark .hover\:text-slate-900:hover,
-.dark .hover\:text-slate-700:hover {
-  color: #f8fafc;
-}
-
-.dark .text-blue-700 {
-  color: #60a5fa;
-}
-
-.dark .text-blue-800 {
+.dark .hover\:text-blue-700:hover {
   color: #93c5fd;
 }
 
-.dark .text-emerald-700 {
+.dark .hover\:text-rose-600:hover {
+  color: #fda4af;
+}
+
+/* Semantic accent text — bright, crisp contrast on dark navy cards */
+.dark .text-blue-700:not([class*="dark:text-"]),
+.dark .text-\[\#1b4b8a\]:not([class*="dark:text-"]),
+.dark .text-\[\#1d4e89\]:not([class*="dark:text-"]) {
+  color: #7cc0ff;
+}
+
+.dark .text-blue-800:not([class*="dark:text-"]) {
+  color: #93c5fd;
+}
+
+.dark .text-emerald-600:not([class*="dark:text-"]),
+.dark .text-emerald-700:not([class*="dark:text-"]) {
   color: #34d399;
 }
 
-.dark .text-emerald-800 {
+.dark .text-emerald-800:not([class*="dark:text-"]) {
   color: #6ee7b7;
 }
 
-.dark .text-amber-700 {
-  color: #fbbf24;
+.dark .text-teal-700:not([class*="dark:text-"]),
+.dark .text-\[\#0f766e\]:not([class*="dark:text-"]) {
+  color: #5eead4;
 }
 
-.dark .text-amber-800 {
+.dark .text-amber-700:not([class*="dark:text-"]) {
   color: #fcd34d;
 }
 
-.dark .text-rose-700 {
-  color: #fb7185;
+.dark .text-amber-800:not([class*="dark:text-"]) {
+  color: #fde68a;
+}
+
+.dark .text-rose-700:not([class*="dark:text-"]),
+.dark .text-red-700:not([class*="dark:text-"]) {
+  color: #fda4af;
+}
+
+.dark .text-\[\#9a7332\]:not([class*="dark:text-"]),
+.dark .text-\[\#78551f\]:not([class*="dark:text-"]),
+.dark .text-\[\#b08d57\]:not([class*="dark:text-"]) {
+  color: #e6c687;
 }
 
 .dark .border-slate-100:not(.publication-paper) {
-  border-color: rgba(148, 163, 184, 0.11);
+  border-color: rgba(148, 163, 184, 0.14);
 }
 
-.dark .border-slate-200:not(.publication-paper) {
+.dark .border-slate-200:not(.publication-paper),
+.dark .border-slate-200\/90:not(.publication-paper),
+.dark .border-slate-200\/80:not(.publication-paper),
+.dark .border-slate-200\/70:not(.publication-paper) {
   border-color: var(--border-hairline);
 }
 
 .dark .border-slate-300:not(.publication-paper) {
-  border-color: rgba(148, 163, 184, 0.25);
+  border-color: rgba(148, 163, 184, 0.32);
 }
 
 .dark .border-\[\#d6d3cb\] {
-  border-color: rgba(212, 175, 106, 0.25);
+  border-color: rgba(212, 175, 106, 0.32);
 }
 
 .dark .border-blue-200 {
-  border-color: rgba(96, 165, 250, 0.28);
+  border-color: rgba(96, 165, 250, 0.38);
 }
 
 .dark .border-emerald-200 {
-  border-color: rgba(52, 211, 153, 0.28);
+  border-color: rgba(52, 211, 153, 0.36);
 }
 
 .dark .border-amber-200 {
-  border-color: rgba(251, 191, 36, 0.28);
+  border-color: rgba(251, 191, 36, 0.36);
 }
 
 .dark .border-rose-200 {
-  border-color: rgba(251, 113, 133, 0.28);
+  border-color: rgba(251, 113, 133, 0.36);
 }
 
 .dark .divide-slate-100 > :not(:last-child) {
-  border-color: rgba(148, 163, 184, 0.1);
+  border-color: rgba(148, 163, 184, 0.14);
 }
 
 .dark .divide-slate-200 > :not(:last-child) {
@@ -387,103 +450,105 @@ input[type="range"].sci-slider:focus-visible::-moz-range-thumb {
 .dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 .dark select,
 .dark textarea {
-  background-color: #0d1422;
-  color: #f1f5f9;
-  border-color: rgba(148, 163, 184, 0.24);
+  background-color: #0d1526;
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.32);
 }
 
 .dark input::placeholder,
-.dark textarea::placeholder {
-  color: #64748b;
+.dark textarea::placeholder,
+.dark .placeholder\:text-slate-400::placeholder,
+.dark .placeholder\:text-slate-500::placeholder {
+  color: #94a8c4;
 }
 
 /* Recharts dark-mode chart legibility */
 .dark .recharts-cartesian-grid line {
-  stroke: rgba(148, 163, 184, 0.14) !important;
+  stroke: rgba(148, 163, 184, 0.18) !important;
 }
 
 .dark .recharts-polar-grid line,
 .dark .recharts-polar-grid path,
 .dark .recharts-polar-grid circle {
-  stroke: rgba(148, 163, 184, 0.2) !important;
+  stroke: rgba(148, 163, 184, 0.25) !important;
 }
 
 .dark .recharts-text {
-  fill: #94a3b8 !important;
+  fill: #cbd5e1 !important;
 }
 
 .dark .recharts-default-tooltip {
   background-color: #0f172a !important;
-  border-color: rgba(148, 163, 184, 0.28) !important;
-  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: #f8fafc !important;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
 }
 
 .dark .recharts-tooltip-label {
-  color: #f8fafc !important;
+  color: #ffffff !important;
 }
 
 .dark .recharts-legend-item-text {
-  color: #cbd5e1 !important;
+  color: #e2e8f0 !important;
 }
 
 /* Interactive custom SVG plot theming (excluded from standalone white-paper exports) */
 .dark .svg-plot-bg {
-  fill: #0d1422;
+  fill: #0d1526;
 }
 
 .dark .svg-gridline {
-  stroke: rgba(148, 163, 184, 0.14);
+  stroke: rgba(148, 163, 184, 0.18);
 }
 
 .dark .svg-axis-line {
-  stroke: rgba(148, 163, 184, 0.36);
+  stroke: rgba(148, 163, 184, 0.44);
 }
 
 .dark .svg-tick-text {
-  fill: #94a3b8;
+  fill: #cbd5e1;
 }
 
 .dark .svg-axis-title {
-  fill: #cbd5e1;
+  fill: #e2e8f0;
 }
 
 .dark .svg-label {
-  fill: #94a3b8;
+  fill: #cbd5e1;
 }
 
 .dark .svg-label-strong {
-  fill: #f1f5f9;
+  fill: #ffffff;
 }
 
 .dark .svg-selected-row {
-  fill: rgba(59, 130, 246, 0.16);
+  fill: rgba(59, 130, 246, 0.22);
 }
 
 .dark .svg-selected-ring {
-  stroke: #d4af6a;
+  stroke: #e6c687;
 }
 
 .dark .svg-selected-dot {
-  fill: #0d1422;
+  fill: #0d1526;
 }
 
 .dark .svg-dot {
-  stroke: #0d1422;
+  stroke: #0d1526;
 }
 
 .dark .svg-iso-label {
-  fill: #cbd5e1;
-  stroke: #0d1422;
+  fill: #e2e8f0;
+  stroke: #0d1526;
 }
 
 .dark .svg-iso-label-strong {
-  fill: #f8fafc;
-  stroke: #0d1422;
+  fill: #ffffff;
+  stroke: #0d1526;
 }
 
 .dark .svg-median-dot {
-  stroke: #0d1422;
+  stroke: #0d1526;
 }
 
 /* Publication-grade KaTeX scientific notation harmonization */

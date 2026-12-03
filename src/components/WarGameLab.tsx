@@ -13,6 +13,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useChartTheme } from '../hooks/useChartTheme';
+import type { WarGameUrlState } from '../engine/urlState';
 import type { LiveEmpiricalBundle, LiveEconomyRow, RegionGroup } from '../types/energy';
 import { MathFormula, toSciTex } from './MathFormula';
 
@@ -20,9 +22,18 @@ interface WarGameLabProps {
   selectedIso: string;
   onSelectIso: (iso: string) => void;
   onOpenScorecard: () => void;
+  warGameState?: WarGameUrlState;
+  onChangeWarGameState?: (next: WarGameUrlState) => void;
 }
 
-export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGameLabProps) {
+export function WarGameLab({
+  selectedIso,
+  onSelectIso,
+  onOpenScorecard,
+  warGameState,
+  onChangeWarGameState,
+}: WarGameLabProps) {
+  const chartTheme = useChartTheme();
   const [bundle, setBundle] = useState<LiveEmpiricalBundle | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -31,12 +42,35 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
   const [regionFilter, setRegionFilter] = useState<RegionGroup>('All');
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Compound Chokepoint & Mineral Recycling War-Game controls
-  const [hormuzClosurePct, setHormuzClosurePct] = useState(0); // 0..100%
-  const [mineralEmbargoPct, setMineralEmbargoPct] = useState(0); // 0..100%
-  const [dunkelflauteStressDays, setDunkelflauteStressDays] = useState(0); // 0..21 days
-  const [recyclingRatePct, setRecyclingRatePct] = useState(20); // 0..80%
-  const [copperOreGradePct, setCopperOreGradePct] = useState(0.65); // 0.4..1.0%
+  // Compound Chokepoint & Mineral Recycling War-Game controls (synced to URL when controlled)
+  const [localWg, setLocalWg] = useState<WarGameUrlState>({
+    hormuzClosurePct: 0,
+    mineralEmbargoPct: 0,
+    dunkelflauteStressDays: 0,
+    recyclingRatePct: 20,
+    copperOreGradePct: 0.65,
+  });
+  const wg = warGameState ?? localWg;
+  const updateWg = (patch: Partial<WarGameUrlState>) => {
+    const next = { ...wg, ...patch };
+    if (onChangeWarGameState) {
+      onChangeWarGameState(next);
+    } else {
+      setLocalWg(next);
+    }
+  };
+
+  const hormuzClosurePct = wg.hormuzClosurePct;
+  const mineralEmbargoPct = wg.mineralEmbargoPct;
+  const dunkelflauteStressDays = wg.dunkelflauteStressDays;
+  const recyclingRatePct = wg.recyclingRatePct;
+  const copperOreGradePct = wg.copperOreGradePct;
+
+  const setHormuzClosurePct = (v: number) => updateWg({ hormuzClosurePct: v });
+  const setMineralEmbargoPct = (v: number) => updateWg({ mineralEmbargoPct: v });
+  const setDunkelflauteStressDays = (v: number) => updateWg({ dunkelflauteStressDays: v });
+  const setRecyclingRatePct = (v: number) => updateWg({ recyclingRatePct: v });
+  const setCopperOreGradePct = (v: number) => updateWg({ copperOreGradePct: v });
 
   // Load-shock archetype explorer
   const [loadArchetype, setLoadArchetype] = useState<
@@ -546,13 +580,26 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={mineralFeedbackSeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="gradeLabel" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} domain={[0, 'auto']} />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} />
+                <XAxis
+                  dataKey="gradeLabel"
+                  stroke={chartTheme.axisStroke}
+                  tick={{ fontSize: 11, fill: chartTheme.axisTickFill }}
+                />
+                <YAxis
+                  stroke={chartTheme.axisStroke}
+                  tick={{ fontSize: 11, fill: chartTheme.axisTickFill }}
+                  domain={[0, 'auto']}
+                />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} labelStyle={chartTheme.tooltipLabelStyle} />
                 <Line type="monotone" dataKey="windEroi" name="Onshore Wind EROI" stroke="#1d4e89" strokeWidth={2.5} dot={{ r: 4 }} />
                 <Line type="monotone" dataKey="pvEroi" name="Solar PV (4h Storage) EROI" stroke="#b07d2b" strokeWidth={2.5} dot={{ r: 4 }} />
-                <ReferenceLine y={10} stroke="#94a3b8" strokeDasharray="4 4" label={{ value: 'EROI = 10', fontSize: 10 }} />
+                <ReferenceLine
+                  y={10}
+                  stroke={chartTheme.referenceStroke}
+                  strokeDasharray="4 4"
+                  label={{ value: 'EROI = 10', fontSize: 10, fill: chartTheme.axisTickFill }}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -582,11 +629,22 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={loadShockData} layout="vertical" margin={{ left: 10, right: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis type="number" tick={{ fontSize: 11 }} unit="%" />
-                <YAxis type="category" dataKey="iso3_code" width={42} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <ReferenceLine x={0} stroke="#0f172a" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} />
+                <XAxis
+                  type="number"
+                  stroke={chartTheme.axisStroke}
+                  tick={{ fontSize: 11, fill: chartTheme.axisTickFill }}
+                  unit="%"
+                />
+                <YAxis
+                  type="category"
+                  dataKey="iso3_code"
+                  width={42}
+                  stroke={chartTheme.axisStroke}
+                  tick={{ fontSize: 11, fill: chartTheme.axisTickFill }}
+                />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} labelStyle={chartTheme.tooltipLabelStyle} />
+                <ReferenceLine x={0} stroke={chartTheme.zeroLineStroke} />
                 <Bar dataKey="distortion_pct" name="Hourly vs Annual Distortion (%)">
                   {loadShockData.map((entry) => (
                     <Cell
@@ -617,12 +675,20 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={bundle.event_study_2022}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="year" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} domain={[-0.01, 0.006]} />
-                <Tooltip />
-                <ReferenceLine y={0} stroke="#0f172a" />
-                <ReferenceLine x={2021} stroke="#b08d57" strokeDasharray="4 4" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} />
+                <XAxis
+                  dataKey="year"
+                  stroke={chartTheme.axisStroke}
+                  tick={{ fontSize: 11, fill: chartTheme.axisTickFill }}
+                />
+                <YAxis
+                  stroke={chartTheme.axisStroke}
+                  tick={{ fontSize: 11, fill: chartTheme.axisTickFill }}
+                  domain={[-0.01, 0.006]}
+                />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} labelStyle={chartTheme.tooltipLabelStyle} />
+                <ReferenceLine y={0} stroke={chartTheme.zeroLineStroke} />
+                <ReferenceLine x={2021} stroke={chartTheme.referenceStroke} strokeDasharray="4 4" />
                 <Line type="monotone" dataKey="estimate" name="DE-ESI Event Study Coef" stroke="#1d4e89" strokeWidth={2.5} dot={{ r: 4 }}>
                   <ErrorBar dataKey="std_error" stroke="#1d4e89" width={4} />
                 </Line>
@@ -643,14 +709,21 @@ export function WarGameLab({ selectedIso, onSelectIso, onOpenScorecard }: WarGam
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={sdaChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="region_iso3" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <ReferenceLine y={0} stroke="#0f172a" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} />
+                <XAxis
+                  dataKey="region_iso3"
+                  stroke={chartTheme.axisStroke}
+                  tick={{ fontSize: 11, fill: chartTheme.axisTickFill }}
+                />
+                <YAxis
+                  stroke={chartTheme.axisStroke}
+                  tick={{ fontSize: 11, fill: chartTheme.axisTickFill }}
+                />
+                <Tooltip contentStyle={chartTheme.tooltipStyle} labelStyle={chartTheme.tooltipLabelStyle} />
+                <ReferenceLine y={0} stroke={chartTheme.zeroLineStroke} />
                 <Bar dataKey="delta_intensity_ej" stackId="a" name="Intensity Effect (EJ)" fill="#0f766e" />
                 <Bar dataKey="delta_structure_ej" stackId="a" name="Trade Structure Effect (EJ)" fill="#b07d2b" />
-                <Bar dataKey="delta_demand_ej" stackId="a" name="Final Demand Effect (EJ)" fill="#1d4e89" />
+                <Bar dataKey="delta_demand_ej" stackId="a" name="Final Demand Effect (EJ)" fill="#1d4ed8" />
               </BarChart>
             </ResponsiveContainer>
           </div>

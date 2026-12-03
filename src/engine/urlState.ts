@@ -1,5 +1,5 @@
 import { DEFAULT_MODEL_PARAMETERS } from '../data/globalEnergyDataset';
-import type { ModelParameters, ShockScenarioId } from '../types/energy';
+import type { ModelParameters, RegionGroup, ShockScenarioId, WorkspaceTab } from '../types/energy';
 
 const VALID_SHOCKS = new Set<ShockScenarioId>([
   'baseline',
@@ -8,6 +8,39 @@ const VALID_SHOCKS = new Set<ShockScenarioId>([
   'winter_dunkelflaute',
   'grid_flex_buildout',
 ]);
+
+const VALID_TABS = new Set<WorkspaceTab>([
+  'indices',
+  'mrio',
+  'hourly',
+  'harmonizer',
+  'wargame',
+  'databank',
+]);
+
+const VALID_REGIONS = new Set<RegionGroup>([
+  'All',
+  'Europe',
+  'Americas',
+  'Asia-Pacific',
+  'Africa & MENA',
+]);
+
+export interface WarGameUrlState {
+  hormuzClosurePct: number;
+  mineralEmbargoPct: number;
+  dunkelflauteStressDays: number;
+  recyclingRatePct: number;
+  copperOreGradePct: number;
+}
+
+export const DEFAULT_WARGAME_STATE: WarGameUrlState = {
+  hormuzClosurePct: 0,
+  mineralEmbargoPct: 0,
+  dunkelflauteStressDays: 0,
+  recyclingRatePct: 20,
+  copperOreGradePct: 0.65,
+};
 
 function numParam(sp: URLSearchParams, key: string, fallback: number, min: number, max: number): number {
   const raw = sp.get(key);
@@ -34,7 +67,7 @@ function encodeParamsShort(p: ModelParameters, prefix = ''): Record<string, stri
 
 function decodeParamsShort(sp: URLSearchParams, prefix = ''): ModelParameters {
   const d = DEFAULT_MODEL_PARAMETERS;
-  const rawShock = sp.get(`${prefix}s`) as ShockScenarioId | null;
+  const rawShock = (sp.get(`${prefix}s`) ?? (prefix === '' ? sp.get('scenario') : null)) as ShockScenarioId | null;
   const shockScenario = rawShock && VALID_SHOCKS.has(rawShock) ? rawShock : d.shockScenario;
 
   return {
@@ -56,57 +89,105 @@ function decodeParamsShort(sp: URLSearchParams, prefix = ''): ModelParameters {
 
 export interface DecodedUrlScenario {
   hasUrlScenario: boolean;
+  isEmbedScorecard: boolean;
+  activeTab: WorkspaceTab;
+  regionFilter: RegionGroup;
   params: ModelParameters;
   selectedIso: string;
+  compareIso: string | null;
   compareEnabled: boolean;
   baselineParams: ModelParameters | null;
+  warGame: WarGameUrlState;
 }
 
 export function decodeScenarioFromUrl(): DecodedUrlScenario {
   if (typeof window === 'undefined') {
     return {
       hasUrlScenario: false,
+      isEmbedScorecard: false,
+      activeTab: 'indices',
+      regionFilter: 'All',
       params: DEFAULT_MODEL_PARAMETERS,
       selectedIso: 'DEU',
+      compareIso: null,
       compareEnabled: false,
       baselineParams: null,
+      warGame: { ...DEFAULT_WARGAME_STATE },
     };
   }
+
+  const pathname = window.location.pathname;
+  const embedMatch = pathname.match(/^\/embed\/scorecard\/([A-Za-z0-9_-]{2,8})\/?$/i);
+  const countryMatch = pathname.match(/^\/country\/([A-Za-z0-9_-]{2,8})\/?$/i);
+  const pathIso = (embedMatch?.[1] ?? countryMatch?.[1])?.toUpperCase() ?? null;
+  const isEmbedScorecard = Boolean(embedMatch);
 
   const sp = new URLSearchParams(window.location.search);
-  const hasUrlScenario = sp.has('s') || sp.has('scc') || sp.has('w1') || sp.has('cmp');
-  if (!hasUrlScenario) {
-    return {
-      hasUrlScenario: false,
-      params: DEFAULT_MODEL_PARAMETERS,
-      selectedIso: sp.get('iso') || 'DEU',
-      compareEnabled: false,
-      baselineParams: null,
-    };
-  }
+  const rawTab = sp.get('tab') as WorkspaceTab | null;
+  const activeTab: WorkspaceTab = rawTab && VALID_TABS.has(rawTab) ? rawTab : 'indices';
 
-  const params = decodeParamsShort(sp, '');
+  const rawRegion = sp.get('region') as RegionGroup | null;
+  const regionFilter: RegionGroup = rawRegion && VALID_REGIONS.has(rawRegion) ? rawRegion : 'All';
+
+  const hasUrlScenario =
+    sp.has('s') || sp.has('scenario') || sp.has('scc') || sp.has('w1') || sp.has('cmp') || Boolean(pathIso);
+
+  const params = hasUrlScenario ? decodeParamsShort(sp, '') : DEFAULT_MODEL_PARAMETERS;
   const compareEnabled = sp.get('cmp') === '1';
   const baselineParams = compareEnabled ? decodeParamsShort(sp, 'b_') : null;
-  const selectedIso = sp.get('iso') || 'DEU';
+  const selectedIso = pathIso ?? (sp.get('iso')?.toUpperCase() || 'DEU');
+  const compareIso = sp.get('vs')?.toUpperCase() || null;
+
+  const warGame: WarGameUrlState = {
+    hormuzClosurePct: numParam(sp, 'wg_h', DEFAULT_WARGAME_STATE.hormuzClosurePct, 0, 100),
+    mineralEmbargoPct: numParam(sp, 'wg_m', DEFAULT_WARGAME_STATE.mineralEmbargoPct, 0, 100),
+    dunkelflauteStressDays: numParam(sp, 'wg_d', DEFAULT_WARGAME_STATE.dunkelflauteStressDays, 0, 21),
+    recyclingRatePct: numParam(sp, 'wg_r', DEFAULT_WARGAME_STATE.recyclingRatePct, 0, 80),
+    copperOreGradePct: numParam(sp, 'wg_g', DEFAULT_WARGAME_STATE.copperOreGradePct, 0.4, 1.0),
+  };
 
   return {
-    hasUrlScenario: true,
+    hasUrlScenario,
+    isEmbedScorecard,
+    activeTab,
+    regionFilter,
     params,
     selectedIso,
+    compareIso,
     compareEnabled,
     baselineParams,
+    warGame,
   };
+}
+
+export interface FullWorkspaceUrlOptions {
+  activeTab?: WorkspaceTab;
+  regionFilter?: RegionGroup;
+  warGame?: WarGameUrlState;
+  compareIso?: string | null;
+  useCountryPath?: boolean;
 }
 
 export function buildShareableScenarioUrl(
   params: ModelParameters,
   selectedIso: string,
   compareEnabled: boolean,
-  baselineParams: ModelParameters | null
+  baselineParams: ModelParameters | null,
+  options?: FullWorkspaceUrlOptions
 ): string {
   const sp = new URLSearchParams();
-  sp.set('iso', selectedIso);
+  if (!options?.useCountryPath) {
+    sp.set('iso', selectedIso);
+  }
+  if (options?.activeTab && options.activeTab !== 'indices') {
+    sp.set('tab', options.activeTab);
+  }
+  if (options?.regionFilter && options.regionFilter !== 'All') {
+    sp.set('region', options.regionFilter);
+  }
+  if (options?.compareIso) {
+    sp.set('vs', options.compareIso);
+  }
 
   const activeEntries = encodeParamsShort(params, '');
   for (const [k, v] of Object.entries(activeEntries)) {
@@ -121,9 +202,37 @@ export function buildShareableScenarioUrl(
     }
   }
 
-  const base =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}${window.location.pathname}`
-      : 'https://exergialab.org/';
-  return `${base}?${sp.toString()}`;
+  if (options?.warGame) {
+    const wg = options.warGame;
+    if (
+      wg.hormuzClosurePct !== DEFAULT_WARGAME_STATE.hormuzClosurePct ||
+      wg.mineralEmbargoPct !== DEFAULT_WARGAME_STATE.mineralEmbargoPct ||
+      wg.dunkelflauteStressDays !== DEFAULT_WARGAME_STATE.dunkelflauteStressDays ||
+      wg.recyclingRatePct !== DEFAULT_WARGAME_STATE.recyclingRatePct ||
+      Math.abs(wg.copperOreGradePct - DEFAULT_WARGAME_STATE.copperOreGradePct) > 0.001
+    ) {
+      sp.set('wg_h', String(wg.hormuzClosurePct));
+      sp.set('wg_m', String(wg.mineralEmbargoPct));
+      sp.set('wg_d', String(wg.dunkelflauteStressDays));
+      sp.set('wg_r', String(wg.recyclingRatePct));
+      sp.set('wg_g', wg.copperOreGradePct.toFixed(2));
+    }
+  }
+
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'https://exergialab.org';
+  const basePath = options?.useCountryPath
+    ? `/country/${encodeURIComponent(selectedIso)}`
+    : typeof window !== 'undefined'
+      ? window.location.pathname.startsWith('/country/') || window.location.pathname.startsWith('/embed/')
+        ? '/'
+        : window.location.pathname
+      : '/';
+
+  return `${origin}${basePath}?${sp.toString()}`;
+}
+
+export function buildLiveEmbedIframeUrl(selectedIso: string, scenario: ShockScenarioId): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://exergialab.org';
+  return `${origin}/embed/scorecard/${encodeURIComponent(selectedIso)}?scenario=${encodeURIComponent(scenario)}`;
 }
