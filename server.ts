@@ -454,11 +454,19 @@ async function startServer() {
   };
 
   app.get('/favicon.ico', (_req, res) => {
-    const iconPath = path.resolve(ROOT_DIR, IS_PROD ? 'dist' : 'public', 'favicon.svg');
-    if (fs.existsSync(iconPath)) {
+    const baseDir = path.resolve(ROOT_DIR, IS_PROD ? 'dist' : 'public');
+    const icoPath = path.resolve(baseDir, 'favicon.ico');
+    if (fs.existsSync(icoPath)) {
+      res.setHeader('Content-Type', 'image/x-icon');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.sendFile(icoPath);
+      return;
+    }
+    const svgPath = path.resolve(baseDir, 'favicon.svg');
+    if (fs.existsSync(svgPath)) {
       res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=86400');
-      res.sendFile(iconPath);
+      res.sendFile(svgPath);
       return;
     }
     res.status(204).end();

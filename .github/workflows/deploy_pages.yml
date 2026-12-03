@@ -2,7 +2,7 @@ name: Deploy ExergiaLab Workbench to GitHub Pages
 
 on:
   push:
-    branches: ["gh-pages", "main"]
+    branches: ["main", "gh-pages"]
   workflow_dispatch:
 
 permissions:
@@ -12,16 +12,13 @@ permissions:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  # When triggered from `gh-pages`, build (if source is present) and deploy
-  # directly to the `github-pages` environment, satisfying branch protection rules.
-  build_gh_pages:
-    if: github.ref == 'refs/heads/gh-pages'
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout gh-pages
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Detect source vs pre-built static site
@@ -51,50 +48,59 @@ jobs:
         run: |
           npm run build
           touch dist/.nojekyll
+          cp dist/index.html dist/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ steps.detect.outputs.artifact_path }}
 
-  deploy_gh_pages:
-    if: github.ref == 'refs/heads/gh-pages'
+      - name: Upload dist bundle for gh-pages branch sync
+        if: github.ref == 'refs/heads/main' && steps.detect.outputs.has_pkg == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: exergialab-dist
+          path: ./dist
+          include-hidden-files: true
+          retention-days: 1
+
+  # Directly deploy to the `github-pages` environment from `main` (or `gh-pages`)
+  deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build_gh_pages
+    needs: build
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
 
-  # If pushed to `main`, never deploy directly to `github-pages` from `main`;
-  # instead build `./dist` and commit the static bundle to the `gh-pages` branch.
-  publish_main_to_gh_pages:
-    if: github.ref != 'refs/heads/gh-pages'
+  # Also mirror the built `./dist` output to the `gh-pages` branch as a clean orphan snapshot
+  sync_gh_pages:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    needs: build
+    continue-on-error: true
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Download built dist bundle
+        uses: actions/download-artifact@v4
         with:
-          node-version: "22"
+          name: exergialab-dist
+          path: ./dist
 
-      - name: Install dependencies
-        run: npm install --legacy-peer-deps
-
-      - name: Build workbench
-        run: npm run build
-
-      - name: Commit build output to gh-pages branch
+      - name: Publish built site to gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: ./dist
+          force_orphan: true
           enable_jekyll: false
           commit_message: "chore(pages): deploy ExergiaLab build from ${{ github.sha }}"
-
