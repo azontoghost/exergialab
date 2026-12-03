@@ -1156,13 +1156,69 @@ export function IndicesWorkbench({
                 </p>
               </div>
 
-              <div className="h-[260px] w-full flex-1">
+              <div className="h-[290px] sm:h-[305px] w-full flex-1 [&_.recharts-surface]:overflow-visible">
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
+                  <RadarChart
+                    cx="50%"
+                    cy="50%"
+                    outerRadius="63%"
+                    margin={{ top: 20, right: 44, bottom: 20, left: 44 }}
+                    data={radarData}
+                  >
                     <PolarGrid stroke={ct.polarGridStroke} />
                     <PolarAngleAxis
                       dataKey="pillar"
-                      tick={{ fontSize: 11, fill: ct.polarAngleFill, fontFamily: 'Public Sans' }}
+                      tick={(props: {
+                        x?: number | string;
+                        y?: number | string;
+                        cx?: number | string;
+                        cy?: number | string;
+                        payload?: { value?: string };
+                      }) => {
+                        const x = Number(props.x ?? 0);
+                        const y = Number(props.y ?? 0);
+                        const cx = Number(props.cx ?? 0);
+                        const cy = Number(props.cy ?? 0);
+                        const raw = String(props.payload?.value ?? '');
+                        const dx = x - cx;
+                        const dy = y - cy;
+                        const isTop = dy < -10 && Math.abs(dx) < 12;
+                        const isBottom = dy > 10 && Math.abs(dx) < 12;
+                        const lines =
+                          !isTop && !isBottom && raw.includes(' ')
+                            ? raw.split(' ')
+                            : [raw];
+                        const anchor: 'start' | 'middle' | 'end' =
+                          isTop || isBottom ? 'middle' : dx > 0 ? 'start' : 'end';
+                        const offsetX = isTop || isBottom ? 0 : dx > 0 ? 6 : -6;
+                        const startY = isTop
+                          ? y - 6
+                          : isBottom
+                            ? y + 12
+                            : y - (lines.length > 1 ? 4 : 0);
+
+                        return (
+                          <text
+                            x={x + offsetX}
+                            y={startY}
+                            textAnchor={anchor}
+                            fill={ct.polarAngleFill}
+                            fontSize={10.5}
+                            fontWeight={500}
+                            fontFamily="Public Sans, sans-serif"
+                          >
+                            {lines.map((word, idx) => (
+                              <tspan
+                                key={word + idx}
+                                x={x + offsetX}
+                                dy={idx === 0 ? 0 : 12}
+                              >
+                                {word}
+                              </tspan>
+                            ))}
+                          </text>
+                        );
+                      }}
                     />
                     <PolarRadiusAxis
                       angle={30}
@@ -1362,14 +1418,14 @@ export function IndicesWorkbench({
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
                     <th className="py-2.5 px-4">Economy / Territory</th>
-                    <SortableHeader label="DE-ESI" field="deEsi" active={sortField} desc={sortDesc} onSort={handleSort} />
+                    <SortableHeader label="DE-ESI" ariaLabel="Sort by Dual-Era Energy Security Index (DE-ESI)" field="deEsi" active={sortField} desc={sortDesc} onSort={handleSort} />
                     <th className="py-2.5 px-3 text-right whitespace-nowrap">DE Rank [95% CI]</th>
-                    <SortableHeader label={<MathFormula tex="S_{\mathrm{fos}}" />} field="sFossil" active={sortField} desc={sortDesc} onSort={handleSort} />
-                    <SortableHeader label={<MathFormula tex="S_{\mathrm{min}}" />} field="sMineral" active={sortField} desc={sortDesc} onSort={handleSort} />
-                    <SortableHeader label={<MathFormula tex="S_{\mathrm{flex}}" />} field="sFlex" active={sortField} desc={sortDesc} onSort={handleSort} />
-                    <SortableHeader label="SJ-ESI" field="sjEsi" active={sortField} desc={sortDesc} onSort={handleSort} />
+                    <SortableHeader label={<MathFormula tex="S_{\mathrm{fos}}" />} ariaLabel="Sort by Fossil Supply Security (S_fos)" field="sFossil" active={sortField} desc={sortDesc} onSort={handleSort} />
+                    <SortableHeader label={<MathFormula tex="S_{\mathrm{min}}" />} ariaLabel="Sort by Critical Mineral Security (S_min)" field="sMineral" active={sortField} desc={sortDesc} onSort={handleSort} />
+                    <SortableHeader label={<MathFormula tex="S_{\mathrm{flex}}" />} ariaLabel="Sort by Grid Flexibility Security (S_flex)" field="sFlex" active={sortField} desc={sortDesc} onSort={handleSort} />
+                    <SortableHeader label="SJ-ESI" ariaLabel="Sort by Safe and Just Energy Sustainability Index (SJ-ESI)" field="sjEsi" active={sortField} desc={sortDesc} onSort={handleSort} />
                     <th className="py-2.5 px-3 text-right whitespace-nowrap">SJ Rank [95% CI]</th>
-                    <SortableHeader label={<MathFormula tex="T_{\mathrm{tca}}" />} field="tTca" active={sortField} desc={sortDesc} onSort={handleSort} />
+                    <SortableHeader label={<MathFormula tex="T_{\mathrm{tca}}" />} ariaLabel="Sort by True-Cost Affordability (T_tca)" field="tTca" active={sortField} desc={sortDesc} onSort={handleSort} />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
@@ -1601,12 +1657,14 @@ function KpiCell({
 
 function SortableHeader({
   label,
+  ariaLabel,
   field,
   active,
   desc,
   onSort,
 }: {
   label: ReactNode;
+  ariaLabel: string;
   field: SortField;
   active: SortField;
   desc: boolean;
@@ -1620,6 +1678,7 @@ function SortableHeader({
     >
       <button
         type="button"
+        aria-label={ariaLabel}
         onClick={() => onSort(field)}
         className={`inline-flex items-center gap-1 cursor-pointer transition-colors ${
           isActive ? 'text-blue-700' : 'text-slate-700 hover:text-slate-950'

@@ -116,7 +116,7 @@ export function Header({
               <span className="text-[21px] sm:text-[22px] leading-none font-semibold tracking-tight text-[#18181b] dark:text-[#f5f5f5] font-[var(--font-serif)]">
                 ExergiaLab
               </span>
-              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-medium rounded border border-[#b91c1c]/30 dark:border-[#f87171]/35 bg-[#b91c1c]/8 dark:bg-[#dc2626]/15 text-[#b91c1c] dark:text-[#fca5a5]">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-medium rounded border border-[#991b1b]/35 dark:border-[#f87171]/35 bg-[#faf7f2] dark:bg-[#dc2626]/15 text-[#991b1b] dark:text-[#fca5a5]">
                 v1.1.2
               </span>
             </span>
