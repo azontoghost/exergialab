@@ -1,5 +1,5 @@
 {
-  "title": "ExergiaLab: Polyglot Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch, and Safe-Just Sustainability Framework (v1.1.1-code)",
+  "title": "ExergiaLab: Polyglot Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch, and Safe-Just Sustainability Framework (v1.1.2-code)",
   "upload_type": "software",
   "license": "MIT",
   "access_right": "open",
@@ -29,6 +29,11 @@
   "related_identifiers": [
     {
       "identifier": "https://github.com/azontoghost/exergialab",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://azontoghost.github.io/exergialab/",
       "relation": "isSupplementTo",
       "scheme": "url"
     }
