@@ -3,7 +3,7 @@
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24768655-b91c1c.svg)](https://doi.org/10.5281/zenodo.24768655)
 
 **Author:** Samuel Asumadu Sarkodie (Corresponding Author)  
-**Affiliation:** Independent Researcher  
+**Affiliation:** El99Link Research and Technologies LTD, Kumasi, Ghana  
 **Email:** asumadusarkodiesamuel@yahoo.com  
 **ORCID:** https://orcid.org/0000-0001-5035-5983  
 **Zenodo DOI:** https://doi.org/10.5281/zenodo.24768655  

@@ -4,7 +4,7 @@ d esibank computes the non-compensatory weighted geometric mean indices
 d DE-ESI and SJ-ESI bounded in [0, 1] for the ExergiaLab global databank.
 d
 d Distribution-Date: 20261202
-d Author: Samuel Asumadu Sarkodie (Independent Researcher)
+d Author: Samuel Asumadu Sarkodie (El99Link Research and Technologies LTD, Kumasi, Ghana)
 d Support-Email: asumadusarkodiesamuel@yahoo.com
 d ORCID: https://orcid.org/0000-0001-5035-5983
 f ../../src/stata/esibank.ado

@@ -26,7 +26,7 @@ bounded in [0, 1] for the ExergiaLab global energy databank.
 {title:Author}
 
 {pstd}
-Samuel Asumadu Sarkodie (Corresponding Author), Independent Researcher.{break}
+Samuel Asumadu Sarkodie (Corresponding Author), El99Link Research and Technologies LTD, Kumasi, Ghana.{break}
 Email: asumadusarkodiesamuel@yahoo.com{break}
 ORCID: https://orcid.org/0000-0001-5035-5983
 

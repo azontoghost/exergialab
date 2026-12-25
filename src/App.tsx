@@ -514,7 +514,7 @@ function ExergiaLabWorkspace({
               </span>
               <span aria-hidden="true" className="text-[#78716c] dark:text-[#71717a]">·</span>
               <span className="text-[#2e2b28] dark:text-[#e4e4e7]">
-                Samuel Asumadu Sarkodie · Independent Researcher
+                Samuel Asumadu Sarkodie · El99Link Research and Technologies LTD, Kumasi, Ghana
               </span>
               <a
                 href={ZENODO_DOI_URL}
