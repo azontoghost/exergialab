@@ -15,7 +15,7 @@ identifiers:
     description: "Zenodo archived software release (v1.1.2-code)"
 version: "v1.1.2-code"
 date-released: "2026-12-03"
-license: "MIT"
+license: AGPL-3.0-or-later
 repository-code: "https://github.com/azontoghost/exergialab"
 url: "https://azontoghost.github.io/exergialab/"
 abstract: >-
