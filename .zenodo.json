@@ -1,7 +1,7 @@
 {
   "title": "ExergiaLab: Polyglot Global Energy Security, Carnot Exergy MRIO, Hourly ERA5 Dispatch, and Safe-Just Sustainability Framework (v1.1.2-code)",
   "upload_type": "software",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "access_right": "open",
   "creators": [
     {
